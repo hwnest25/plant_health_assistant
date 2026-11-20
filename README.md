@@ -22,9 +22,9 @@ pip install -r requirements.txt
 | Task                                       | Assignee | Done |
 | ------------------------------------------ | -------- | ---- |
 | **Feature Extraction**               |          |      |
-| Image preprocessing function               | Hope     | [ ]  |
-| MobileNetV2 feature extraction             | Hope     | [ ]  |
-| Leaf-group train/test split                | Hope     | [ ]  |
+| Image preprocessing function               | Hope     | [x]  |
+| MobileNetV2 feature extraction             | Hope     | [x]  |
+| Leaf-group train/test split                | Hope     | [x]  |
 | **Visualisation**                    |          |      |
 | t-SNE feature space plot                   | Rodrigo  | [ ]  |
 | Pixel intensity distribution               | Rodrigo  | [ ]  |
