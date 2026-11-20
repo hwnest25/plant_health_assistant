@@ -19,41 +19,47 @@ pip install -r requirements.txt
 
 ## Progress
 
-| Task                                       | Assignee | Done |
-| ------------------------------------------ | -------- | ---- |
-| **Feature Extraction**               |          |      |
-| Image preprocessing function               | Hope     | [x]  |
-| MobileNetV2 feature extraction             | Hope     | [x]  |
-| Leaf-group train/test split                | Hope     | [x]  |
-| **Visualisation**                    |          |      |
-| t-SNE feature space plot                   | Rodrigo  | [ ]  |
-| Pixel intensity distribution               | Rodrigo  | [ ]  |
-| Intra vs inter-class distance boxplot      | Rodrigo  | [ ]  |
-| **Logistic Regression**              |          |      |
-| Train baseline model                       | Tamim    | [ ]  |
-| Confusion matrix                           | Tamim    | [ ]  |
-| 5-fold cross-validation                    | Tamim    | [ ]  |
-| **Random Forest**                    |          |      |
-| Train and tune with GridSearchCV           | Hope     | [ ]  |
-| Confusion matrix and per-class F1          | Hope     | [ ]  |
-| Feature importance chart                   | Hope     | [ ]  |
-| **Isolation Forest**                 |          |      |
-| Train on healthy class features            | Rodrigo  | [ ]  |
-| Anomaly score distributions                | Rodrigo  | [ ]  |
-| Decision threshold and FPR                 | Rodrigo  | [ ]  |
-| **Model Comparison**                 |          |      |
-| Accuracy and F1 table: LR vs RF            | Tamim    | [ ]  |
-| Overlaid confusion matrices                | Tamim    | [ ]  |
-| Bias-variance analysis                     | Tamim    | [ ]  |
-| **Streamlit App**                    |          |      |
-| App skeleton: uploader and preprocessing   | Hope     | [ ]  |
-| Feature extraction and classifier wired up | Hope     | [ ]  |
-| Anomaly detection warning                  | Hope     | [ ]  |
-| **Deployment**                       |          |      |
-| Serialise models with joblib               | Rodrigo  | [ ]  |
-| Local end-to-end test                      | Rodrigo  | [ ]  |
-| Deploy to Streamlit Community Cloud        | Rodrigo  | [ ]  |
-| **Write-up**                         |          |      |
-| Domain shift evaluation                    | Rodrigo  | [ ]  |
-| Conclusion and limitations                 | Tamim    | [ ]  |
-| Final notebook cleanup                     | Hope     | [ ]  |
+**Feature Extraction (Hope)**
+- [x] Image preprocessing function
+- [x] MobileNetV2 feature extraction
+- [x] Leaf-group train/test split
+
+**Visualisation (Rodrigo)**
+- [ ] t-SNE feature space plot
+- [ ] Pixel intensity distribution
+- [ ] Intra vs inter-class distance boxplot
+
+**Logistic Regression (Tamim)**
+- [ ] Train baseline model
+- [ ] Confusion matrix
+- [ ] 5-fold cross-validation
+
+**Random Forest (Hope)**
+- [ ] Train and tune with GridSearchCV
+- [ ] Confusion matrix and per-class F1
+- [ ] Feature importance chart
+
+**Isolation Forest (Rodrigo)**
+- [ ] Train on healthy class features
+- [ ] Anomaly score distributions
+- [ ] Decision threshold and FPR
+
+**Model Comparison (Tamim)**
+- [ ] Accuracy and F1 table: LR vs RF
+- [ ] Overlaid confusion matrices
+- [ ] Bias-variance analysis
+
+**Streamlit App (Hope)**
+- [ ] App skeleton: uploader and preprocessing
+- [ ] Feature extraction and classifier wired up
+- [ ] Anomaly detection warning
+
+**Deployment (Rodrigo)**
+- [ ] Serialise models with joblib
+- [ ] Local end-to-end test
+- [ ] Deploy to Streamlit Community Cloud
+
+**Write-up**
+- [ ] Domain shift evaluation (Rodrigo)
+- [ ] Conclusion and limitations (Tamim)
+- [ ] Final notebook cleanup (Hope)
