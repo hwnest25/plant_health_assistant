@@ -11,9 +11,9 @@ __pycache__/
 .DS_Store
 
 # Large data and model files (too big for GitHub)
-data/*.jpg
-data/*.JPG
-data/*.png
+data/**/*.jpg
+data/**/*.JPG
+data/**/*.png
 models/*.pkl
 models/*.png
 models/*.h5
