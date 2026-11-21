@@ -30,9 +30,9 @@ pip install -r requirements.txt
 - [x] Intra vs inter-class distance boxplot
 
 **Logistic Regression (Tamim)**
-- [ ] Train baseline model
-- [ ] Confusion matrix
-- [ ] 5-fold cross-validation
+- [x] Train baseline model
+- [x] Confusion matrix
+- [x] 5-fold cross-validation
 
 **Random Forest (Hope)**
 - [ ] Train and tune with GridSearchCV
