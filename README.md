@@ -25,9 +25,9 @@ pip install -r requirements.txt
 - [x] Leaf-group train/test split
 
 **Visualisation (Rodrigo)**
-- [ ] t-SNE feature space plot
-- [ ] Pixel intensity distribution
-- [ ] Intra vs inter-class distance boxplot
+- [x] t-SNE feature space plot
+- [x] Pixel intensity distribution
+- [x] Intra vs inter-class distance boxplot
 
 **Logistic Regression (Tamim)**
 - [ ] Train baseline model
