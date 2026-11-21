@@ -31,7 +31,7 @@ pip install -r requirements.txt
 
 **Logistic Regression (Tamim)**
 - [x] Train baseline model
-- [ ] Confusion matrix
+- [x] Confusion matrix
 - [ ] 5-fold cross-validation
 
 **Random Forest (Hope)**
