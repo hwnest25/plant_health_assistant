@@ -32,7 +32,7 @@ pip install -r requirements.txt
 **Logistic Regression (Tamim)**
 - [x] Train baseline model
 - [x] Confusion matrix
-- [ ] 5-fold cross-validation
+- [x] 5-fold cross-validation
 
 **Random Forest (Hope)**
 - [ ] Train and tune with GridSearchCV
