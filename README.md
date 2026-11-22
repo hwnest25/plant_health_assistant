@@ -47,7 +47,7 @@ pip install -r requirements.txt
 **Model Comparison (Tamim)**
 - [x] Accuracy and F1 table: LR vs RF
 - [x] Overlaid confusion matrices
-- [ ] Bias-variance analysis
+- [x] Bias-variance analysis
 
 **Streamlit App (Hope)**
 - [ ] App skeleton: uploader and preprocessing
