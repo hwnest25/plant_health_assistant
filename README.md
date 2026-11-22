@@ -45,7 +45,7 @@ pip install -r requirements.txt
 - [x] Decision threshold and FPR
 
 **Model Comparison (Tamim)**
-- [ ] Accuracy and F1 table: LR vs RF
+- [x] Accuracy and F1 table: LR vs RF
 - [ ] Overlaid confusion matrices
 - [ ] Bias-variance analysis
 
