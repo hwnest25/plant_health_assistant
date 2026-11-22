@@ -40,9 +40,9 @@ pip install -r requirements.txt
 - [ ] Feature importance chart
 
 **Isolation Forest (Rodrigo)**
-- [ ] Train on healthy class features
-- [ ] Anomaly score distributions
-- [ ] Decision threshold and FPR
+- [x] Train on healthy class features
+- [x] Anomaly score distributions
+- [x] Decision threshold and FPR
 
 **Model Comparison (Tamim)**
 - [ ] Accuracy and F1 table: LR vs RF
