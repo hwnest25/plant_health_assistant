@@ -35,9 +35,9 @@ pip install -r requirements.txt
 - [x] 5-fold cross-validation
 
 **Random Forest (Hope)**
-- [ ] Train and tune with GridSearchCV
-- [ ] Confusion matrix and per-class F1
-- [ ] Feature importance chart
+- [x] Train and tune with GridSearchCV
+- [x] Confusion matrix and per-class F1
+- [x] Feature importance chart
 
 **Isolation Forest (Rodrigo)**
 - [ ] Train on healthy class features
