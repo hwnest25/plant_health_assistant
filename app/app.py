@@ -3,6 +3,8 @@ from PIL import Image
 import numpy as np
 import joblib
 import os
+import pandas as pd
+import matplotlib.pyplot as plt
 
 st.set_page_config(
     page_title="Plant Health Assistant",
@@ -103,9 +105,6 @@ if uploaded_file is not None:
             st.warning(f"Prediction: **{label}** ({confidence:.0%} confidence)")
 
         st.subheader("Confidence per class")
-        import pandas as pd
-        import matplotlib.pyplot as plt
-
         prob_df = pd.DataFrame({
             "Class": [CLASS_LABELS.get(c, c) for c in rf.classes_],
             "Confidence": probs,
