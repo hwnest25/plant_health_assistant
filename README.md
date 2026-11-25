@@ -50,9 +50,9 @@ pip install -r requirements.txt
 - [x] Bias-variance analysis
 
 **Streamlit App (Hope)**
-- [ ] App skeleton: uploader and preprocessing
-- [ ] Feature extraction and classifier wired up
-- [ ] Anomaly detection warning
+- [x] App skeleton: uploader and preprocessing
+- [x] Feature extraction and classifier wired up
+- [x] Anomaly detection warning
 
 **Deployment (Rodrigo)**
 - [ ] Serialise models with joblib
