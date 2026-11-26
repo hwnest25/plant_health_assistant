@@ -97,12 +97,17 @@ Notebooks, in the order they should be run:
 
 ## How to run
 
-Requires Python 3.11 or newer.
+Requires Python 3.12 or 3.13.
 
 ```bash
+python3.13 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 jupyter lab notebooks/
 ```
+
+`requirements.txt` pins exact versions. The `.pkl` models only load reliably under the scikit-learn version that wrote them (1.9.1), so please recreate your environment from this file instead of upgrading single packages.
+
+TensorFlow is chosen per platform by the same file: `tensorflow-cpu` 2.21.0 on Linux and Windows, and the regular `tensorflow` 2.21.0 on macOS, where no CPU-only build exists. The old `tensorflow-macos` and `tensorflow-metal` packages are no longer used. On Python 3.14 the file falls back to the pre-release `tensorflow` 2.22.0rc1, the only build for that Python version; it was used to extract the stored features, and 2.21.0 reproduces them to within 0.00001.
 
 Notebooks 2–7 run directly from the tracked Parquet files; they need neither the raw images nor TensorFlow (two plots that show raw images are skipped when the images are absent). Notebook 4 must be run before notebook 6, because the Random Forest model file (30 MB) is not tracked in git. Notebook 1 needs the raw images ([data/README.md](data/README.md)) and TensorFlow.
 
@@ -111,6 +116,10 @@ Run the app locally:
 ```bash
 streamlit run app/app.py
 ```
+
+### Deployment (Streamlit Community Cloud)
+
+The pinned `requirements.txt` installs on Streamlit Community Cloud (Linux). When creating the app, set the main file to `app/app.py` and choose **Python 3.12 or 3.13** under *Advanced settings*. The app itself still has to be switched to the tracked models before it can be deployed (see Status).
 
 ## Task split
 
@@ -133,6 +142,7 @@ streamlit run app/app.py
 - [x] Baseline, Random Forest and XGBoost models
 - [x] Model comparison and diagnostics
 - [x] Anomaly detectors
+- [x] Exact package versions pinned; requirements install on Streamlit Community Cloud
 - [ ] App updated to the final model and the two detectors
 - [ ] Deployment to Streamlit Community Cloud
 - [ ] Write-up: domain shift (Rodrigo), conclusion and limitations (Tamim), final notebook cleanup (Hope)
