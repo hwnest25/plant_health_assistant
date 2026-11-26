@@ -42,7 +42,7 @@ Preprocessing steps (all in `notebooks/plant_health_eda.ipynb`):
 
 - **Quality checks.** All 7,223 files decode, and all are 256×256 RGB. 14 files are exact duplicates of another file and are dropped.
 - **Class imbalance.** The largest class is twice the size of the smallest, so all results are reported as macro F1 (every class counts equally), and the split is stratified.
-- **Leak-free split.** PlantVillage contains several photos of the same leaf (281 leaves, 622 images). The split keeps all photos of one leaf on the same side: 5,767 training and 1,442 test images, with no leaf in both.
+- **Leak-free split.** PlantVillage contains several photos of the same leaf (281 leaves, 622 images). The split keeps all photos of one leaf on the same side: 5,767 training and 1,442 test images. Known gap: 212 Late Blight photos follow a different naming pattern (`Leaf 2.1 Day 12`, the same leaf on several days) that the grouping rule does not recognise, so 37 test images show a leaf that also appears in training. Leaving them out changes macro F1 by at most 0.003.
 - **Preprocessed dataset.** The features, the leaf ID and the train/test assignment are stored in `data/processed/tomato_features.parquet`, which every notebook reads. See [data/README.md](data/README.md).
 
 ## Results
