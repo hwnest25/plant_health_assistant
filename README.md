@@ -104,7 +104,7 @@ pip install -r requirements.txt
 jupyter lab notebooks/
 ```
 
-Notebooks 2–7 run directly from the tracked Parquet files; they need neither the raw images nor TensorFlow. Notebook 4 must be run before notebook 6, because the Random Forest model file (30 MB) is not tracked in git. Notebook 1 needs the raw images ([data/README.md](data/README.md)) and TensorFlow.
+Notebooks 2–7 run directly from the tracked Parquet files; they need neither the raw images nor TensorFlow (two plots that show raw images are skipped when the images are absent). Notebook 4 must be run before notebook 6, because the Random Forest model file (30 MB) is not tracked in git. Notebook 1 needs the raw images ([data/README.md](data/README.md)) and TensorFlow.
 
 Run the app locally:
 
