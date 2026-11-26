@@ -1,65 +1,138 @@
 # Plant Health Assistant
 
-A tomato leaf disease classifier built with MobileNetV2 transfer learning features and scikit-learn classifiers.
+A tomato leaf disease classifier: upload a photo of a tomato leaf and get the most likely condition out of five classes, with a warning when the image does not look like anything the model was trained on.
 
-## Project structure
+**Course:** Data Science Fundamentals, Semester 3 (DHBW Mosbach) · **Lecturer:** Rhythm Bhatia · **Team:** Hope, Tamim, Rodrigo
+
+**Live demo:** _link to be added after deployment_
+
+## Problem
+
+Tomato is one of the most widely grown vegetable crops, and leaf diseases such as early and late blight can destroy a large part of a harvest if they are noticed late. Telling the diseases apart by eye takes experience that hobby gardeners and small growers often lack.
+
+**Goal:** given a photo of a single tomato leaf, predict one of five classes: Healthy, Early Blight, Late Blight, Leaf Mold or Septoria Leaf Spot.
+
+Because the classifier always answers with one of its five classes, a second goal is to **notice when it should not be trusted**: when the photo is not a leaf, or when a leaf called "healthy" does not look like the healthy leaves seen in training.
+
+## Approach
 
 ```
-data/          raw images organised by class folder
-models/        serialised trained models (.pkl)
-notebooks/     Jupyter notebooks
-app/           Streamlit web application
+leaf photo ──► MobileNetV2 (frozen, ImageNet) ──► 1,280 features ──┬─► classifier ──► class + confidence
+   224×224                                                         └─► 2 Isolation Forests ──► warnings
 ```
 
-## Setup
+1. **Feature extraction.** Each image is resized to 224×224 and passed through MobileNetV2 pretrained on ImageNet, without its classification head. The average-pooled output is a 1,280-number description of the image. The network is not retrained.
+2. **Classification.** Classic machine-learning models are trained on these features: Logistic Regression as the baseline, then Random Forest and XGBoost.
+3. **Anomaly detection.** Two Isolation Forests check whether the image is a leaf photo at all, and whether a "healthy" leaf really looks healthy.
+
+## Dataset and preprocessing
+
+Source: the tomato subset of [PlantVillage](https://github.com/spMohanty/PlantVillage-Dataset), lab photos of single leaves on a plain background.
+
+| Class | Images |
+|---|---|
+| Late Blight | 1,901 |
+| Septoria Leaf Spot | 1,771 |
+| Healthy | 1,585 |
+| Early Blight | 1,000 |
+| Leaf Mold | 952 |
+| **Total** | **7,209** |
+
+Preprocessing steps (all in `notebooks/plant_health_eda.ipynb`):
+
+- **Quality checks.** All 7,223 files decode, and all are 256×256 RGB. 14 files are exact duplicates of another file and are dropped.
+- **Class imbalance.** The largest class is twice the size of the smallest, so all results are reported as macro F1 (every class counts equally), and the split is stratified.
+- **Leak-free split.** PlantVillage contains several photos of the same leaf (281 leaves, 622 images). The split keeps all photos of one leaf on the same side: 5,767 training and 1,442 test images, with no leaf in both.
+- **Preprocessed dataset.** The features, the leaf ID and the train/test assignment are stored in `data/processed/tomato_features.parquet`, which every notebook reads. See [data/README.md](data/README.md).
+
+## Results
+
+All numbers are measured on the same held-out test set of 1,442 images.
+
+| Model | Accuracy | Macro F1 | Macro ROC-AUC |
+|---|---|---|---|
+| Logistic Regression (baseline) | 0.948 | 0.941 | 0.995 |
+| Random Forest (grid search) | 0.864 | 0.835 | 0.978 |
+| XGBoost (tuned, class-weighted) | 0.944 | 0.934 | 0.995 |
+
+- **The tuned XGBoost model matches the baseline but does not beat it.** The difference is within chance (McNemar test, p = 0.56). The MobileNetV2 features are already close to linearly separable, so a linear model is hard to improve on.
+- **XGBoost is a large step up from the Random Forest**, mainly because it finds Early Blight far more often (recall 0.79 against 0.43).
+- **Early Blight is the hardest class for every model** (F1 0.83–0.85; all other classes are at 0.95 or above). It is most often confused with Septoria Leaf Spot and Late Blight.
+- Using all 1,280 features works better than selecting 300 of them or compressing them with PCA.
+
+Details, confusion matrices, ROC and precision-recall curves, learning curves and error inspection are in `notebooks/plant_health_model_comparison.ipynb`.
+
+### Anomaly detection
+
+| Detector | Trained on | Result |
+|---|---|---|
+| Non-leaf detector | all five classes | Flags 98.5% of non-leaf photos, with 3.1% false alarms on tomato test leaves. Flags only about 10% of potato and pepper leaves. |
+| Unseen-disease detector | healthy leaves only | Separates healthy from the known diseases with ROC-AUC 0.91, and from five tomato diseases outside the training set with 0.78. |
+
+Known limitation: tomato diseases with subtle symptoms that the classifier was never trained on (Target Spot, Spider Mites) are called "Healthy" without a warning in roughly a quarter to a third of cases. All images come from PlantVillage's controlled conditions, so performance on field or phone photos is untested. Details are in `notebooks/plant_health_isolation_forest.ipynb`.
+
+## Repository structure
+
+```
+app/                  Streamlit web application
+data/processed/       preprocessed datasets (Parquet), tracked in git
+data/<Class>/         raw images, not tracked (see data/README.md)
+models/               trained models
+notebooks/            analysis and training notebooks
+reports/figures/      all figures produced by the notebooks
+scripts/              build_ood_dataset.py: features for out-of-distribution test images
+```
+
+Notebooks, in the order they should be run:
+
+| # | Notebook | Content |
+|---|---|---|
+| 1 | `plant_health_eda.ipynb` | EDA, quality checks, feature extraction, train/test split |
+| 2 | `plant_health_visualisation.ipynb` | t-SNE, pixel intensities, class distances |
+| 3 | `plant_health_logistic_regression.ipynb` | baseline model |
+| 4 | `plant_health_random_forest.ipynb` | Random Forest with grid search |
+| 5 | `plant_health_xgboost.ipynb` | feature selection, tuning, class weights, validation curve |
+| 6 | `plant_health_model_comparison.ipynb` | metrics, curves, bias-variance, errors, trade-offs |
+| 7 | `plant_health_isolation_forest.ipynb` | the two anomaly detectors |
+
+## How to run
+
+Requires Python 3.11 or newer.
 
 ```bash
 pip install -r requirements.txt
+jupyter lab notebooks/
 ```
 
-## Progress
+Notebooks 2–7 run directly from the tracked Parquet files; they need neither the raw images nor TensorFlow. Notebook 4 must be run before notebook 6, because the Random Forest model file (30 MB) is not tracked in git. Notebook 1 needs the raw images ([data/README.md](data/README.md)) and TensorFlow.
 
-**Feature Extraction (Hope)**
-- [x] Image preprocessing function
-- [x] MobileNetV2 feature extraction
-- [x] Leaf-group train/test split
+Run the app locally:
 
-**Visualisation (Rodrigo)**
-- [x] t-SNE feature space plot
-- [x] Pixel intensity distribution
-- [x] Intra vs inter-class distance boxplot
+```bash
+streamlit run app/app.py
+```
 
-**Logistic Regression (Tamim)**
-- [x] Train baseline model
-- [x] Confusion matrix
-- [x] 5-fold cross-validation
+## Task split
 
-**Random Forest (Hope)**
-- [x] Train and tune with GridSearchCV
-- [x] Confusion matrix and per-class F1
-- [x] Feature importance chart
+| Area | Owner |
+|---|---|
+| EDA, data quality checks, MobileNetV2 feature extraction | Hope |
+| Random Forest: grid search, confusion matrix, feature importance | Hope |
+| Streamlit app | Hope |
+| Logistic Regression baseline and cross-validation | Tamim |
+| Model comparison: metrics, curves, bias-variance, error inspection | Tamim |
+| Feature-space visualisation | Rodrigo |
+| Leaf-grouped split and preprocessed dataset | Rodrigo |
+| XGBoost: feature selection, tuning, class weights | Rodrigo |
+| Isolation Forest anomaly detectors, out-of-distribution test set | Rodrigo |
+| Deployment | Rodrigo |
 
-**Isolation Forest (Rodrigo)**
-- [x] Train on healthy class features
-- [x] Anomaly score distributions
-- [x] Decision threshold and FPR
+## Status
 
-**Model Comparison (Tamim)**
-- [x] Accuracy and F1 table: LR vs RF
-- [x] Overlaid confusion matrices
-- [x] Bias-variance analysis
-
-**Streamlit App (Hope)**
-- [x] App skeleton: uploader and preprocessing
-- [x] Feature extraction and classifier wired up
-- [x] Anomaly detection warning
-
-**Deployment (Rodrigo)**
-- [ ] Serialise models with joblib
-- [ ] Local end-to-end test
-- [ ] Deploy to Streamlit Community Cloud
-
-**Write-up**
-- [ ] Domain shift evaluation (Rodrigo)
-- [ ] Conclusion and limitations (Tamim)
-- [ ] Final notebook cleanup (Hope)
+- [x] Data pipeline and preprocessed dataset
+- [x] Baseline, Random Forest and XGBoost models
+- [x] Model comparison and diagnostics
+- [x] Anomaly detectors
+- [ ] App updated to the final model and the two detectors
+- [ ] Deployment to Streamlit Community Cloud
+- [ ] Write-up: domain shift (Rodrigo), conclusion and limitations (Tamim), final notebook cleanup (Hope)
