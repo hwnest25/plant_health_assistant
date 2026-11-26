@@ -57,7 +57,7 @@ All numbers are measured on the same held-out test set of 1,442 images.
 
 - **The tuned XGBoost model matches the baseline but does not beat it.** The difference is within chance (McNemar test, p = 0.56). The MobileNetV2 features are already close to linearly separable, so a linear model is hard to improve on.
 - **XGBoost is a large step up from the Random Forest**, mainly because it finds Early Blight far more often (recall 0.79 against 0.43).
-- **Early Blight is the hardest class for every model** (F1 0.83–0.85; all other classes are at 0.95 or above). It is most often confused with Septoria Leaf Spot and Late Blight.
+- **Early Blight is the hardest class for every model** (F1 0.57 for the Random Forest and 0.83–0.85 for the other two, whose remaining classes are all at about 0.95 or above). It is most often confused with Septoria Leaf Spot and Late Blight.
 - Using all 1,280 features works better than selecting 300 of them or compressing them with PCA.
 
 Details, confusion matrices, ROC and precision-recall curves, learning curves and error inspection are in `notebooks/plant_health_model_comparison.ipynb`.
