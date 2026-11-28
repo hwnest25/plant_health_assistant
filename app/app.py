@@ -44,15 +44,12 @@ st.write("Upload a tomato leaf photo to detect disease.")
 
 @st.cache_resource
 def load_models():
-    import tensorflow as tf
     from tensorflow.keras.applications import MobileNetV2
     from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
-    from tensorflow.keras.models import Model
     from xgboost import XGBClassifier
 
-    base = MobileNetV2(weights="imagenet", include_top=False, pooling="avg",
-                       input_shape=(224, 224, 3))
-    extractor = Model(inputs=base.input, outputs=base.output)
+    extractor = MobileNetV2(weights="imagenet", include_top=False, pooling="avg",
+                            input_shape=(224, 224, 3))
 
     # Shared alphabetical class order. Every member outputs its probability
     # columns in this order, so the ensemble averages them positionally.
@@ -64,6 +61,9 @@ def load_models():
     xgb = XGBClassifier()
     xgb.load_model(os.path.join(MODELS_DIR, "xgboost_model.json"))
     members = [lr, xgb, svm]
+
+    # Guard against a silent class-order mix-up if a model file is ever replaced.
+    assert list(lr.classes_) == class_names
 
     # Two anomaly detectors, each a dict {"pipeline", "threshold"}. A feature
     # vector is anomalous when -pipeline.score_samples(x) > threshold.
@@ -82,7 +82,9 @@ def extract_features(image, extractor, preprocess_input):
     arr = np.array(img, dtype=np.float32)
     arr = preprocess_input(arr)
     arr = np.expand_dims(arr, axis=0)
-    # float64: scikit-learn 1.9's softmax rejects a float32 row from predict_proba.
+    # Cast to float64: on the dev setup (scikit-learn 1.9.1, Python 3.13) the
+    # Logistic Regression softmax raised a ufunc error on a float32 row. Harmless
+    # elsewhere and does not change any prediction.
     return extractor.predict(arr, verbose=0)[0].astype(np.float64)
 
 
@@ -130,14 +132,28 @@ if uploaded_file is not None:
     col_img, col_results = st.columns([1, 1])
 
     with col_img:
-        st.image(image, caption="Uploaded image", use_container_width=True)
+        st.image(image, caption="Uploaded image", width="stretch")
 
     with col_results:
         label = CLASS_LABELS.get(pred_class, pred_class)
-        if pred_class == "Healthy":
+        if not_leaf:
+            # The image is probably not a leaf, so do not present the class as a
+            # real finding. Lead with the warning; show the guess only as muted text.
+            st.error(
+                "This image does not look like a tomato leaf photo, so the "
+                "classifier's answer below is unlikely to be meaningful."
+            )
+            st.caption(f"Closest class anyway: {label} ({confidence:.0%})")
+        elif pred_class == "Healthy":
             st.success(f"Prediction: **{label}** ({confidence:.0%} confidence)")
         else:
             st.warning(f"Prediction: **{label}** ({confidence:.0%} confidence)")
+
+        if not not_leaf and confidence < 0.70:
+            st.caption(
+                "The model is not very confident here. Compare the per-class "
+                "scores below before trusting this result."
+            )
 
         st.subheader("Confidence per class")
         prob_df = pd.DataFrame({
@@ -183,6 +199,6 @@ if uploaded_file is not None:
                     "model has never seen. Treat the Healthy result with caution."
                 )
             else:
-                st.info("No anomalies detected: the image looks like a known tomato leaf.")
+                st.info("No warning signs found: the image looks like a tomato leaf and the prediction is within the expected range.")
         else:
             st.caption("Anomaly detectors not found in models/. Safety checks are disabled.")
