@@ -82,9 +82,7 @@ def extract_features(image, extractor, preprocess_input):
     arr = np.array(img, dtype=np.float32)
     arr = preprocess_input(arr)
     arr = np.expand_dims(arr, axis=0)
-    # Cast to float64: on the dev setup (scikit-learn 1.9.1, Python 3.13) the
-    # Logistic Regression softmax raised a ufunc error on a float32 row. Harmless
-    # elsewhere and does not change any prediction.
+    # float64 for safety: does not change any prediction or detector flag.
     return extractor.predict(arr, verbose=0)[0].astype(np.float64)
 
 
@@ -188,10 +186,7 @@ if uploaded_file is not None:
             st.divider()
             st.subheader("Safety checks")
             if not_leaf:
-                st.error(
-                    "This image does not look like a tomato leaf photo. "
-                    "The prediction above is unlikely to be meaningful."
-                )
+                st.caption("See the non-leaf warning above the prediction.")
             elif unknown_disease:
                 st.warning(
                     "This leaf was classified as Healthy, but it does not look like the "
@@ -199,6 +194,6 @@ if uploaded_file is not None:
                     "model has never seen. Treat the Healthy result with caution."
                 )
             else:
-                st.info("No warning signs found: the image looks like a tomato leaf and the prediction is within the expected range.")
+                st.info("No warning signs found: the image looks like a tomato leaf photo.")
         else:
             st.caption("Anomaly detectors not found in models/. Safety checks are disabled.")
