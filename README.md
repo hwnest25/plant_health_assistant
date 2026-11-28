@@ -22,7 +22,7 @@ leaf photo ──► MobileNetV2 (frozen, ImageNet) ──► 1,280 features ─
 ```
 
 1. **Feature extraction.** Each image is resized to 224×224 and passed through MobileNetV2 pretrained on ImageNet, without its classification head. The average-pooled output is a 1,280-number description of the image. The network is not retrained.
-2. **Classification.** Classic machine-learning models are trained on these features: Logistic Regression as the baseline, then Random Forest and XGBoost.
+2. **Classification.** Classic machine-learning models are trained on these features: Logistic Regression as the baseline, then Random Forest and XGBoost, and finally an ensemble that averages the predictions of three different models.
 3. **Anomaly detection.** Two Isolation Forests check whether the image is a leaf photo at all, and whether a "healthy" leaf really looks healthy.
 
 ## Dataset and preprocessing
@@ -54,13 +54,17 @@ All numbers are measured on the same held-out test set of 1,442 images.
 | Logistic Regression (baseline) | 0.948 | 0.941 | 0.995 |
 | Random Forest (grid search) | 0.864 | 0.835 | 0.978 |
 | XGBoost (tuned, class-weighted) | 0.944 | 0.934 | 0.995 |
+| SVM (RBF kernel, tuned) | 0.955 | 0.947 | 0.988 |
+| **Ensemble: Logistic Regression + XGBoost + SVM** | **0.961** | **0.955** | **0.997** |
 
 - **The tuned XGBoost model matches the baseline but does not beat it.** The difference is within chance (McNemar test, p = 0.56). The MobileNetV2 features are already close to linearly separable, so a linear model is hard to improve on.
 - **XGBoost is a large step up from the Random Forest**, mainly because it finds Early Blight far more often (recall 0.79 against 0.43).
-- **Early Blight is the hardest class for every model** (F1 0.57 for the Random Forest and 0.83–0.85 for the other two, whose remaining classes are all at about 0.95 or above). It is most often confused with Septoria Leaf Spot and Late Blight.
-- Using all 1,280 features works better than selecting 300 of them or compressing them with PCA.
+- **An ensemble of three different models is the best classifier.** Logistic Regression, XGBoost and an SVM are wrong on partly different images, so averaging their predicted probabilities beats each of them. The gain over the baseline and over XGBoost is larger than chance (McNemar test, p = 0.005 and p < 0.001). Over the SVM alone it is not certain (p = 0.20). Adding the weak Random Forest does not help, and stacking is no better than the plain average.
+- **Early Blight is the hardest class for every model** (F1 0.57 for the Random Forest, 0.83–0.86 for the other single models and 0.87 for the ensemble; the remaining classes are all at about 0.95 or above, except for the Random Forest). It is most often confused with Septoria Leaf Spot and Late Blight.
+- For XGBoost, using all 1,280 features works better than selecting 300 of them or compressing them with PCA.
+- **Measured by plain distance the classes overlap** (silhouette score 0.06; only Healthy is clearly separated), and k-means clustering does not find the five classes without labels. The classifiers succeed because they learn from the labels which feature directions matter.
 
-Details, confusion matrices, ROC and precision-recall curves, learning curves and error inspection are in `notebooks/plant_health_model_comparison.ipynb`.
+Details, confusion matrices, ROC and precision-recall curves, learning curves and error inspection are in `notebooks/plant_health_model_comparison.ipynb`; the SVM and the ensemble are in `notebooks/plant_health_ensemble.ipynb`.
 
 ### Anomaly detection
 
@@ -88,12 +92,13 @@ Notebooks, in the order they should be run:
 | # | Notebook | Content |
 |---|---|---|
 | 1 | `plant_health_eda.ipynb` | EDA, quality checks, feature extraction, train/test split |
-| 2 | `plant_health_visualisation.ipynb` | t-SNE, pixel intensities, class distances |
+| 2 | `plant_health_visualisation.ipynb` | t-SNE, pixel intensities, class distances, silhouette score |
 | 3 | `plant_health_logistic_regression.ipynb` | baseline model |
 | 4 | `plant_health_random_forest.ipynb` | Random Forest with grid search |
 | 5 | `plant_health_xgboost.ipynb` | feature selection, tuning, class weights, validation curve |
 | 6 | `plant_health_model_comparison.ipynb` | metrics, curves, bias-variance, errors, trade-offs |
-| 7 | `plant_health_isolation_forest.ipynb` | the two anomaly detectors |
+| 7 | `plant_health_ensemble.ipynb` | SVM, soft voting and stacking of the classifiers |
+| 8 | `plant_health_isolation_forest.ipynb` | the two anomaly detectors |
 
 ## How to run
 
@@ -109,7 +114,7 @@ jupyter lab notebooks/
 
 TensorFlow is chosen per platform by the same file: `tensorflow-cpu` 2.21.0 on Linux and Windows, and the regular `tensorflow` 2.21.0 on macOS, where no CPU-only build exists. The old `tensorflow-macos` and `tensorflow-metal` packages are no longer used. On Python 3.14 the file falls back to the pre-release `tensorflow` 2.22.0rc1, the only build for that Python version; it was used to extract the stored features, and 2.21.0 reproduces them to within 0.00001.
 
-Notebooks 2–7 run directly from the tracked Parquet files; they need neither the raw images nor TensorFlow (two plots that show raw images are skipped when the images are absent). Notebook 4 must be run before notebook 6, because the Random Forest model file (30 MB) is not tracked in git. Notebook 1 needs the raw images ([data/README.md](data/README.md)) and TensorFlow.
+Notebooks 2–8 run directly from the tracked Parquet files; they need neither the raw images nor TensorFlow (two plots that show raw images are skipped when the images are absent). Notebook 4 must be run before notebook 6, because the Random Forest model file (30 MB) is not tracked in git. Notebook 1 needs the raw images ([data/README.md](data/README.md)) and TensorFlow.
 
 Run the app locally:
 
@@ -130,9 +135,10 @@ The pinned `requirements.txt` installs on Streamlit Community Cloud (Linux). Whe
 | Streamlit app | Hope |
 | Logistic Regression baseline and cross-validation | Tamim |
 | Model comparison: metrics, curves, bias-variance, error inspection | Tamim |
-| Feature-space visualisation | Rodrigo |
+| Feature-space visualisation, silhouette analysis | Rodrigo |
 | Leaf-grouped split and preprocessed dataset | Rodrigo |
 | XGBoost: feature selection, tuning, class weights | Rodrigo |
+| SVM and ensemble of classifiers | Rodrigo |
 | Isolation Forest anomaly detectors, out-of-distribution test set | Rodrigo |
 | Deployment | Rodrigo |
 
@@ -140,6 +146,7 @@ The pinned `requirements.txt` installs on Streamlit Community Cloud (Linux). Whe
 
 - [x] Data pipeline and preprocessed dataset
 - [x] Baseline, Random Forest and XGBoost models
+- [x] SVM and ensemble of classifiers
 - [x] Model comparison and diagnostics
 - [x] Anomaly detectors
 - [x] Exact package versions pinned; requirements install on Streamlit Community Cloud
