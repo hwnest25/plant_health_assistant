@@ -21,7 +21,6 @@ models/*.pkl
 models/*.png
 models/*.h5
 # ... except the small ones the Streamlit app and the comparison notebook load
-!models/isolation_forest.pkl
 !models/healthy_anomaly_detector.pkl
 !models/leaf_anomaly_detector.pkl
 !models/logistic_regression.pkl
