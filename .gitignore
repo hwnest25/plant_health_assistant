@@ -25,6 +25,7 @@ models/*.h5
 !models/healthy_anomaly_detector.pkl
 !models/leaf_anomaly_detector.pkl
 !models/logistic_regression.pkl
+!models/svm.pkl
 
 # Local virtual environments
 tensorflow-env/
