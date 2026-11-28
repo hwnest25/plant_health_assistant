@@ -124,7 +124,7 @@ streamlit run app/app.py
 
 ### Deployment (Streamlit Community Cloud)
 
-The pinned `requirements.txt` installs on Streamlit Community Cloud (Linux). When creating the app, set the main file to `app/app.py` and choose **Python 3.12 or 3.13** under *Advanced settings*. The app itself still has to be switched to the tracked models before it can be deployed (see Status).
+The pinned `requirements.txt` installs on Streamlit Community Cloud (Linux). When creating the app, set the main file to `app/app.py` and choose **Python 3.12 or 3.13** under *Advanced settings*. The app loads only tracked model files (the three ensemble members and the two detectors), so no untracked model is needed to deploy.
 
 ## Task split
 
@@ -150,6 +150,6 @@ The pinned `requirements.txt` installs on Streamlit Community Cloud (Linux). Whe
 - [x] Model comparison and diagnostics
 - [x] Anomaly detectors
 - [x] Exact package versions pinned; requirements install on Streamlit Community Cloud
-- [ ] App updated to the final model and the two detectors
+- [x] App updated to the final model (ensemble) and the two detectors
 - [ ] Deployment to Streamlit Community Cloud
 - [ ] Write-up: domain shift (Rodrigo), conclusion and limitations (Tamim), final notebook cleanup (Hope)

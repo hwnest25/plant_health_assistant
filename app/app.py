@@ -3,6 +3,7 @@ from PIL import Image
 import numpy as np
 import joblib
 import os
+import json
 import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -47,16 +48,33 @@ def load_models():
     from tensorflow.keras.applications import MobileNetV2
     from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
     from tensorflow.keras.models import Model
+    from xgboost import XGBClassifier
 
-    base = MobileNetV2(weights="imagenet", include_top=False, pooling="avg", input_shape=(224, 224, 3))
+    base = MobileNetV2(weights="imagenet", include_top=False, pooling="avg",
+                       input_shape=(224, 224, 3))
     extractor = Model(inputs=base.input, outputs=base.output)
 
-    rf = joblib.load(os.path.join(MODELS_DIR, "random_forest.pkl"))
+    # Shared alphabetical class order. Every member outputs its probability
+    # columns in this order, so the ensemble averages them positionally.
+    with open(os.path.join(MODELS_DIR, "class_names.json")) as fh:
+        class_names = json.load(fh)
 
-    iso_path = os.path.join(MODELS_DIR, "isolation_forest.pkl")
-    iso = joblib.load(iso_path) if os.path.exists(iso_path) else None
+    lr = joblib.load(os.path.join(MODELS_DIR, "logistic_regression.pkl"))
+    svm = joblib.load(os.path.join(MODELS_DIR, "svm.pkl"))
+    xgb = XGBClassifier()
+    xgb.load_model(os.path.join(MODELS_DIR, "xgboost_model.json"))
+    members = [lr, xgb, svm]
 
-    return extractor, preprocess_input, rf, iso
+    # Two anomaly detectors, each a dict {"pipeline", "threshold"}. A feature
+    # vector is anomalous when -pipeline.score_samples(x) > threshold.
+    def load_detector(name):
+        path = os.path.join(MODELS_DIR, name)
+        return joblib.load(path) if os.path.exists(path) else None
+
+    leaf_detector = load_detector("leaf_anomaly_detector.pkl")
+    healthy_detector = load_detector("healthy_anomaly_detector.pkl")
+
+    return extractor, preprocess_input, members, class_names, leaf_detector, healthy_detector
 
 
 def extract_features(image, extractor, preprocess_input):
@@ -64,7 +82,17 @@ def extract_features(image, extractor, preprocess_input):
     arr = np.array(img, dtype=np.float32)
     arr = preprocess_input(arr)
     arr = np.expand_dims(arr, axis=0)
-    return extractor.predict(arr, verbose=0)[0]
+    # float64: scikit-learn 1.9's softmax rejects a float32 row from predict_proba.
+    return extractor.predict(arr, verbose=0)[0].astype(np.float64)
+
+
+def ensemble_proba(features, members):
+    x = [features]
+    return np.mean([m.predict_proba(x)[0] for m in members], axis=0)
+
+
+def anomaly_score(detector, features):
+    return float(-detector["pipeline"].score_samples([features])[0])
 
 
 with st.sidebar:
@@ -72,8 +100,8 @@ with st.sidebar:
     st.markdown("""
 1. **Upload** a tomato leaf image
 2. **Extract features** using MobileNetV2 (pretrained on ImageNet)
-3. **Classify** the leaf with a trained Random Forest
-4. **Anomaly check** using Isolation Forest to flag out-of-distribution images
+3. **Classify** with an ensemble of three models (Logistic Regression, XGBoost, SVM)
+4. **Safety checks** flag photos that are not a leaf, or a leaf that may have a disease the model was never trained on
 5. **Result** shows the predicted disease and per-class confidence
 """)
 
@@ -83,14 +111,21 @@ if uploaded_file is not None:
     image = Image.open(uploaded_file).convert("RGB")
 
     with st.spinner("Loading models..."):
-        extractor, preprocess_input, rf, iso = load_models()
+        extractor, preprocess_input, members, class_names, leaf_detector, healthy_detector = load_models()
 
     with st.spinner("Analysing leaf..."):
         features = extract_features(image, extractor, preprocess_input)
-        probs = rf.predict_proba([features])[0]
-        pred_idx = np.argmax(probs)
-        pred_class = rf.classes_[pred_idx]
+        probs = ensemble_proba(features, members)
+        pred_idx = int(np.argmax(probs))
+        pred_class = class_names[pred_idx]
         confidence = probs[pred_idx]
+
+        not_leaf = False
+        unknown_disease = False
+        if leaf_detector is not None:
+            not_leaf = anomaly_score(leaf_detector, features) > leaf_detector["threshold"]
+        if healthy_detector is not None and pred_class == "Healthy":
+            unknown_disease = anomaly_score(healthy_detector, features) > healthy_detector["threshold"]
 
     col_img, col_results = st.columns([1, 1])
 
@@ -106,7 +141,7 @@ if uploaded_file is not None:
 
         st.subheader("Confidence per class")
         prob_df = pd.DataFrame({
-            "Class": [CLASS_LABELS.get(c, c) for c in rf.classes_],
+            "Class": [CLASS_LABELS.get(c, c) for c in class_names],
             "Confidence": probs,
         }).sort_values("Confidence", ascending=True)
 
@@ -128,22 +163,26 @@ if uploaded_file is not None:
         st.pyplot(fig)
 
         st.caption(
-            "Confidence is the fraction of trees in the Random Forest that voted for each class. "
-            "A higher value means more trees agreed on that prediction. "
+            "Confidence is the average probability the three ensemble members "
+            "(Logistic Regression, XGBoost, SVM) assign to each class. "
             "Scores across all classes sum to 100%."
         )
 
-        if iso is not None:
-            score = iso.decision_function([features])[0]
-            is_anomaly = iso.predict([features])[0] == -1
+        if leaf_detector is not None or healthy_detector is not None:
             st.divider()
-            st.subheader("Anomaly check")
-            if is_anomaly:
+            st.subheader("Safety checks")
+            if not_leaf:
                 st.error(
-                    f"This image looks unusual compared to the training data "
-                    f"(anomaly score: {score:.3f}). The prediction above may be unreliable."
+                    "This image does not look like a tomato leaf photo. "
+                    "The prediction above is unlikely to be meaningful."
+                )
+            elif unknown_disease:
+                st.warning(
+                    "This leaf was classified as Healthy, but it does not look like the "
+                    "healthy leaves the model was trained on. It may have a disease the "
+                    "model has never seen. Treat the Healthy result with caution."
                 )
             else:
-                st.info(f"Image looks within the expected distribution (anomaly score: {score:.3f}).")
+                st.info("No anomalies detected: the image looks like a known tomato leaf.")
         else:
-            st.caption("Anomaly detection model not found. Add models/isolation_forest.pkl to enable it.")
+            st.caption("Anomaly detectors not found in models/. Safety checks are disabled.")
