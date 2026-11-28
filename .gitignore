@@ -10,15 +10,28 @@ __pycache__/
 # macOS
 .DS_Store
 
-# Large data and model files (too big for GitHub)
+# Raw images are too big for GitHub (see data/README.md for the download)
 data/**/*.jpg
 data/**/*.JPG
+data/**/*.jpeg
 data/**/*.png
+
+# Trained models: ignored by default because pickles can be large ...
 models/*.pkl
-# Exception: the Streamlit app loads this model at startup, so it must be tracked
-!models/isolation_forest.pkl
 models/*.png
 models/*.h5
+# ... except the small ones the Streamlit app and the comparison notebook load
+!models/isolation_forest.pkl
+!models/healthy_anomaly_detector.pkl
+!models/leaf_anomaly_detector.pkl
+!models/logistic_regression.pkl
+
+# Local virtual environments
+tensorflow-env/
+.venv/
 
 # VS Code
 .vscode/
+
+# Claude Code
+.claude/
