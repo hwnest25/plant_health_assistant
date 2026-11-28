@@ -1,0 +1,10 @@
+# Force a consistent dark theme for every visitor, regardless of their
+# OS or browser light/dark preference. The app's gradient background and
+# chart colours are designed for a dark surface, so without this a
+# light-mode user sees unreadable text and a vanishing sidebar.
+[theme]
+base = "dark"
+primaryColor = "#3eb489"
+backgroundColor = "#0e1117"
+secondaryBackgroundColor = "#1a1a2e"
+textColor = "#fafafa"
