@@ -33,7 +33,7 @@ st.markdown("""
     background: transparent;
 }
 [data-testid="stSidebar"] {
-    background: rgba(255,255,255,0.04);
+    background: rgba(14, 17, 23, 0.55);
 }
 </style>
 """, unsafe_allow_html=True)
