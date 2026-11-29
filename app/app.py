@@ -66,6 +66,17 @@ st.markdown("""
 .verdict-unhealthy .big { color: #f0954e; }
 .verdict-unknown { background: rgba(120, 130, 150, 0.16); border: 1px solid #8a93a6; }
 .verdict-unknown .big { color: #b7c0d0; }
+.safety-badge {
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-size: 13px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    margin: -2px 0 20px 0;
+}
+.safety-ok { background: rgba(62, 180, 137, 0.14); border: 1px solid rgba(62, 180, 137, 0.5); color: #9fe3c6; }
+.safety-warn { background: rgba(230, 126, 34, 0.14); border: 1px solid rgba(230, 126, 34, 0.5); color: #f0b584; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -134,18 +145,19 @@ def confidence_chart(probs, class_names):
         "Confidence": probs,
     }).sort_values("Confidence", ascending=True)
 
-    fig, ax = plt.subplots(figsize=(6, 3.2))
-    bars = ax.barh(prob_df["Class"], prob_df["Confidence"], color="#3eb489", height=0.5)
+    fig, ax = plt.subplots(figsize=(6, 4.0))
+    bars = ax.barh(prob_df["Class"], prob_df["Confidence"], color="#3eb489", height=0.75)
     ax.set_xlim(0, 1.18)
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"{x:.0%}" if x <= 1 else ""))
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.tick_params(left=False)
     for bar, val in zip(bars, prob_df["Confidence"]):
         ax.text(val + 0.02, bar.get_y() + bar.get_height() / 2,
-                f"{val:.0%}", va="center", fontsize=9, color="white")
+                f"{val:.0%}", va="center", fontsize=14, fontweight="bold", color="white")
     fig.patch.set_color("#0e1117")
     ax.set_facecolor("#0e1117")
-    ax.tick_params(colors="white", labelsize=9)
+    ax.tick_params(colors="white", labelsize=12)
+    ax.set_yticklabels(prob_df["Class"], fontsize=15, color="white")
     ax.xaxis.label.set_color("white")
     ax.spines["bottom"].set_color("#333")
     plt.tight_layout()
@@ -211,6 +223,26 @@ if uploaded_file is not None:
                 f'<div class="sub">Likely {label}</div>'
                 f'</div>', unsafe_allow_html=True)
 
+        # Compact safety-check badge directly under the verdict, so the signal
+        # sits with the result instead of hanging at the bottom of the column.
+        if leaf_detector is not None or healthy_detector is not None:
+            if not_leaf:
+                st.markdown(
+                    '<div class="safety-badge safety-warn">Safety check failed. This does not '
+                    'look like a tomato leaf, so the result is unreliable.</div>',
+                    unsafe_allow_html=True)
+            elif unknown_disease:
+                st.markdown(
+                    '<div class="safety-badge safety-warn">Safety check flagged this. Classified Healthy, '
+                    'but it does not resemble known healthy leaves. It may have an unseen '
+                    'disease. Treat with caution.</div>',
+                    unsafe_allow_html=True)
+            else:
+                st.markdown(
+                    '<div class="safety-badge safety-ok">Safety check passed. This looks '
+                    'like a tomato leaf photo.</div>',
+                    unsafe_allow_html=True)
+
         col_img, col_results = st.columns([1, 1])
 
         with col_img:
@@ -241,22 +273,6 @@ if uploaded_file is not None:
                 "(Logistic Regression, XGBoost, SVM) assign to each class. "
                 "Scores across all classes sum to 100%."
             )
-
-            if leaf_detector is not None or healthy_detector is not None:
-                st.divider()
-                st.subheader("Safety checks")
-                if not_leaf:
-                    st.caption("See the non-leaf warning above the prediction.")
-                elif unknown_disease:
-                    st.warning(
-                        "This leaf was classified as Healthy, but it does not look like the "
-                        "healthy leaves the model was trained on. It may have a disease the "
-                        "model has never seen. Treat the Healthy result with caution."
-                    )
-                else:
-                    st.info("No warning signs found: the image looks like a tomato leaf photo.")
-            else:
-                st.caption("Anomaly detectors not found in models/. Safety checks are disabled.")
 
     with tab_models:
         st.subheader("What each model predicted for this image")
