@@ -64,7 +64,7 @@ All numbers are measured on the same held-out test set of 1,442 images.
 - For XGBoost, using all 1,280 features works better than selecting 300 of them or compressing them with PCA.
 - **Measured by plain distance the classes overlap** (silhouette score 0.06; only Healthy is clearly separated), and k-means clustering does not find the five classes without labels. The classifiers succeed because they learn from the labels which feature directions matter.
 
-Details, confusion matrices, ROC and precision-recall curves, learning curves and error inspection are in `notebooks/plant_health_model_comparison.ipynb`; the SVM and the ensemble are in `notebooks/plant_health_ensemble.ipynb`.
+Details, confusion matrices, ROC and precision-recall curves, calibration, learning curves and error inspection are in `notebooks/plant_health_model_comparison.ipynb`; the SVM and the ensemble are in `notebooks/plant_health_ensemble.ipynb`.
 
 ### Anomaly detection
 
