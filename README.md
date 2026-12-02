@@ -70,10 +70,12 @@ Details, confusion matrices, ROC and precision-recall curves, calibration, learn
 
 | Detector | Trained on | Result |
 |---|---|---|
-| Non-leaf detector | all five classes | Flags 98.5% of non-leaf photos, with 3.1% false alarms on tomato test leaves. Flags only about 10% of potato and pepper leaves. |
-| Unseen-disease detector | healthy leaves only | Separates healthy from the known diseases with ROC-AUC 0.91, and from five tomato diseases outside the training set with 0.78. |
+| Non-leaf detector | all five classes | Flags 95.5% of non-leaf photos, with 1.5% false alarms on tomato test leaves. Flags only about 7% of potato and pepper leaves. |
+| Unseen-disease detector | healthy leaves only | Separates healthy from the known diseases with ROC-AUC 0.91, and from five tomato diseases outside the training set with 0.77. |
 
-Known limitation: tomato diseases with subtle symptoms that the classifier was never trained on (Target Spot, Spider Mites) are called "Healthy" without a warning in roughly a quarter to a third of cases. All images come from PlantVillage's controlled conditions, so performance on field or phone photos is untested. Details are in `notebooks/plant_health_isolation_forest.ipynb`.
+Together with the ensemble, as in the app, 6.6% of healthy test leaves and 2.0% of known-disease test leaves get a warning, and no non-leaf photo passes as "Healthy" without one.
+
+Known limitation: tomato diseases with subtle symptoms that the classifier was never trained on (Target Spot, Spider Mites) are called "Healthy" without a warning in roughly a quarter to a third of cases (33% and 27% with the ensemble). All images come from PlantVillage's controlled conditions, so performance on field or phone photos is untested. Details are in `notebooks/plant_health_isolation_forest.ipynb`.
 
 ## Repository structure
 
