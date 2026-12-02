@@ -1,5 +1,5 @@
 import streamlit as st
-from PIL import Image
+from PIL import Image, ImageOps
 import numpy as np
 import joblib
 import os
@@ -132,6 +132,20 @@ def load_models():
     return extractor, preprocess_input, members, class_names, leaf_detector, healthy_detector
 
 
+def prepare_image(file):
+    """Open an image the way the training photos look: upright, RGB and square.
+
+    Phone photos store their rotation in EXIF metadata, which PIL ignores unless asked.
+    The training photos are square (256x256), so a 4:3 photo is cropped to its centre
+    square instead of being squashed when it is resized to 224x224.
+    """
+    image = ImageOps.exif_transpose(Image.open(file)).convert("RGB")
+    width, height = image.size
+    side = min(width, height)
+    left, top = (width - side) // 2, (height - side) // 2
+    return image.crop((left, top, left + side, top + side))
+
+
 def extract_features(image, extractor, preprocess_input):
     img = image.resize((224, 224))
     arr = np.array(img, dtype=np.float32)
@@ -192,11 +206,11 @@ image = None
 if source == "Upload a photo":
     uploaded_file = st.file_uploader("Choose a tomato leaf image", type=["jpg", "jpeg", "png"])
     if uploaded_file is not None:
-        image = Image.open(uploaded_file).convert("RGB")
+        image = prepare_image(uploaded_file)
 else:
     sample = st.selectbox("Sample leaf (the name is its true class)", list(SAMPLES))
     st.caption("All samples come from the held-out test set, so no model saw them during training.")
-    image = Image.open(os.path.join(APP_DIR, SAMPLES[sample])).convert("RGB")
+    image = prepare_image(os.path.join(APP_DIR, SAMPLES[sample]))
 
 if image is not None:
 
@@ -267,7 +281,7 @@ if image is not None:
         col_img, col_results = st.columns([1, 1])
 
         with col_img:
-            st.image(image, caption="Input image", width="stretch")
+            st.image(image, caption="Input image (centre square, as the model sees it)", width="stretch")
 
         with col_results:
             if not_leaf:
@@ -355,7 +369,8 @@ if image is not None:
             ("confusion_matrices_comparison.png", "Confusion matrices side by side"),
             ("roc_curves.png", "ROC curves"),
             ("precision_recall_curves.png", "Precision-recall curves"),
-            ("learning_curves.png", "Learning curves (train vs test)"),
+            ("calibration_curves.png", "Calibration: does a confidence of 90% mean 90%?"),
+            ("learning_curves.png", "Learning curves (training vs cross-validation score)"),
         ]
         for fname, caption in figures:
             path = os.path.join(FIGURES_DIR, fname)
