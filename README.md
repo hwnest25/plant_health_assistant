@@ -42,7 +42,7 @@ Preprocessing steps (all in `notebooks/plant_health_eda.ipynb`):
 
 - **Quality checks.** All 7,223 files decode, and all are 256×256 RGB. 14 files are exact duplicates of another file and are dropped.
 - **Class imbalance.** The largest class is twice the size of the smallest, so all results are reported as macro F1 (every class counts equally), and the split is stratified.
-- **Leak-free split.** PlantVillage contains several photos of the same leaf (281 leaves, 622 images). The split keeps all photos of one leaf on the same side: 5,767 training and 1,442 test images. Known gap: 212 Late Blight photos follow a different naming pattern (`Leaf 2.1 Day 12`, the same leaf on several days) that the grouping rule does not recognise, so 37 test images show a leaf that also appears in training. Leaving them out changes macro F1 by at most 0.003.
+- **Leak-free split.** PlantVillage contains several photos of the same leaf (324 leaves, 814 images). A leaf is identified from the filename: a trailing shot counter (`Leaf 259.1`) and, in one Late Blight series, a day suffix (`Leaf 2.1 Day 12`, the same leaf photographed on several days) both mark repeat photos. The split keeps all photos of one leaf on the same side: 5,767 training and 1,442 test images, with no leaf in both.
 - **Preprocessed dataset.** The features, the leaf ID and the train/test assignment are stored in `data/processed/tomato_features.parquet`, which every notebook reads. See [data/README.md](data/README.md).
 
 ## Results
@@ -51,16 +51,16 @@ All numbers are measured on the same held-out test set of 1,442 images.
 
 | Model | Accuracy | Macro F1 | Macro ROC-AUC |
 |---|---|---|---|
-| Logistic Regression (baseline) | 0.948 | 0.941 | 0.995 |
-| Random Forest (grid search) | 0.864 | 0.835 | 0.978 |
-| XGBoost (tuned, class-weighted) | 0.944 | 0.934 | 0.995 |
-| SVM (RBF kernel, tuned) | 0.955 | 0.947 | 0.988 |
-| **Ensemble: Logistic Regression + XGBoost + SVM** | **0.961** | **0.955** | **0.997** |
+| Logistic Regression (baseline) | 0.939 | 0.932 | 0.995 |
+| Random Forest (grid search) | 0.846 | 0.813 | 0.976 |
+| XGBoost (tuned, class-weighted) | 0.938 | 0.929 | 0.994 |
+| SVM (RBF kernel, tuned) | 0.952 | 0.946 | 0.990 |
+| **Ensemble: Logistic Regression + XGBoost + SVM** | **0.956** | **0.950** | **0.996** |
 
-- **The tuned XGBoost model matches the baseline but does not beat it.** The difference is within chance (McNemar test, p = 0.56). The MobileNetV2 features are already close to linearly separable, so a linear model is hard to improve on.
-- **XGBoost is a large step up from the Random Forest**, mainly because it finds Early Blight far more often (recall 0.79 against 0.43).
-- **An ensemble of three different models is the best classifier.** Logistic Regression, XGBoost and an SVM are wrong on partly different images, so averaging their predicted probabilities beats each of them. The gain over the baseline and over XGBoost is larger than chance (McNemar test, p = 0.005 and p < 0.001). Over the SVM alone it is not certain (p = 0.20). Adding the weak Random Forest does not help, and stacking is no better than the plain average.
-- **Early Blight is the hardest class for every model** (F1 0.57 for the Random Forest, 0.83–0.86 for the other single models and 0.87 for the ensemble; the remaining classes are all at about 0.95 or above, except for the Random Forest). It is most often confused with Septoria Leaf Spot and Late Blight.
+- **The tuned XGBoost model matches the baseline but does not beat it.** The difference is within chance (McNemar test, p = 0.92). The MobileNetV2 features are already close to linearly separable, so a linear model is hard to improve on.
+- **XGBoost is a large step up from the Random Forest**, mainly because it finds Early Blight far more often (recall 0.86 against 0.41).
+- **An ensemble of three different models is the best classifier.** Logistic Regression, XGBoost and an SVM are wrong on partly different images, so averaging their predicted probabilities beats each of them. The gain over the baseline and over XGBoost is larger than chance (McNemar test, p = 0.001 and p < 0.001). Over the SVM alone it is not certain (p = 0.46). Adding the weak Random Forest does not help, and stacking is no better than the plain average.
+- **Early Blight is the hardest class for every model** (F1 0.56 for the Random Forest, 0.85–0.88 for the other single models and 0.89 for the ensemble; the remaining classes are all at 0.92 or above, except for the Random Forest). It is most often confused with Septoria Leaf Spot and Late Blight.
 - For XGBoost, using all 1,280 features works better than selecting 300 of them or compressing them with PCA.
 - **Measured by plain distance the classes overlap** (silhouette score 0.06; only Healthy is clearly separated), and k-means clustering does not find the five classes without labels. The classifiers succeed because they learn from the labels which feature directions matter.
 
@@ -114,7 +114,7 @@ jupyter lab notebooks/
 
 TensorFlow is chosen per platform by the same file: `tensorflow-cpu` 2.21.0 on Linux and Windows, and the regular `tensorflow` 2.21.0 on macOS, where no CPU-only build exists. The old `tensorflow-macos` and `tensorflow-metal` packages are no longer used. On Python 3.14 the file falls back to the pre-release `tensorflow` 2.22.0rc1, the only build for that Python version; it was used to extract the stored features, and 2.21.0 reproduces them to within 0.00001.
 
-Notebooks 2–8 run directly from the tracked Parquet files; they need neither the raw images nor TensorFlow (two plots that show raw images are skipped when the images are absent). Notebook 4 must be run before notebook 6, because the Random Forest model file (30 MB) is not tracked in git. Notebook 1 needs the raw images ([data/README.md](data/README.md)) and TensorFlow.
+Notebooks 2–8 run directly from the tracked Parquet files; they need neither the raw images nor TensorFlow (two plots that show raw images are skipped when the images are absent). Notebook 4 must be run before notebook 6, because the Random Forest model file (30 MB) is not tracked in git. Notebook 7 writes `models/svm.pkl`, which notebooks 6 and 8 load, so when retraining everything run 7 before 6. Notebook 1 needs the raw images ([data/README.md](data/README.md)) and TensorFlow.
 
 Run the app locally:
 
