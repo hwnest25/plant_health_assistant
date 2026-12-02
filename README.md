@@ -47,7 +47,7 @@ Preprocessing steps (all in `notebooks/plant_health_eda.ipynb`):
 
 ## Results
 
-All numbers are measured on the same held-out test set of 1,442 images.
+All numbers are measured on the same held-out test set of 1,442 images. With a test set of this size each score is uncertain by roughly ±1–1.5 points (95% bootstrap interval, resampling whole leaves; for the ensemble, macro F1 0.937–0.961), so the close models are compared with a paired test (McNemar) instead.
 
 | Model | Accuracy | Macro F1 | Macro ROC-AUC |
 |---|---|---|---|
@@ -75,7 +75,7 @@ Details, confusion matrices, ROC and precision-recall curves, calibration, learn
 
 Together with the ensemble, as in the app, 6.6% of healthy test leaves and 2.0% of known-disease test leaves get a warning, and no non-leaf photo passes as "Healthy" without one.
 
-Known limitation: tomato diseases with subtle symptoms that the classifier was never trained on (Target Spot, Spider Mites) are called "Healthy" without a warning in roughly a quarter to a third of cases (33% and 27% with the ensemble). All images come from PlantVillage's controlled conditions, so performance on field or phone photos is untested. Details are in `notebooks/plant_health_isolation_forest.ipynb`.
+Known limitation: tomato diseases with subtle symptoms that the classifier was never trained on (Target Spot, Spider Mites) are called "Healthy" without a warning in roughly a quarter to a third of cases (33% and 27% with the ensemble). All images come from PlantVillage's controlled conditions, so performance on field or phone photos is untested. The non-leaf test photos show ImageNet objects that MobileNetV2 was trained to recognise, so the 95.5% detection rate is probably optimistic for other kinds of images. Details are in `notebooks/plant_health_isolation_forest.ipynb`.
 
 ## Repository structure
 
@@ -98,8 +98,8 @@ Notebooks, in the order they should be run:
 | 3 | `plant_health_logistic_regression.ipynb` | baseline model |
 | 4 | `plant_health_random_forest.ipynb` | Random Forest with grid search |
 | 5 | `plant_health_xgboost.ipynb` | feature selection, tuning, class weights, validation curve |
-| 6 | `plant_health_model_comparison.ipynb` | metrics, curves, bias-variance, errors, trade-offs |
-| 7 | `plant_health_ensemble.ipynb` | SVM, soft voting and stacking of the classifiers |
+| 6 | `plant_health_ensemble.ipynb` | SVM, soft voting and stacking of the classifiers |
+| 7 | `plant_health_model_comparison.ipynb` | metrics with confidence intervals, curves, calibration, bias-variance, errors, trade-offs |
 | 8 | `plant_health_isolation_forest.ipynb` | the two anomaly detectors |
 
 ## How to run
@@ -116,7 +116,7 @@ jupyter lab notebooks/
 
 TensorFlow is chosen per platform by the same file: `tensorflow-cpu` 2.21.0 on Linux and Windows, and the regular `tensorflow` 2.21.0 on macOS, where no CPU-only build exists. The old `tensorflow-macos` and `tensorflow-metal` packages are no longer used. On Python 3.14 the file falls back to the pre-release `tensorflow` 2.22.0rc1, the only build for that Python version; it was used to extract the stored features, and 2.21.0 reproduces them to within 0.00001.
 
-Notebooks 2–8 run directly from the tracked Parquet files; they need neither the raw images nor TensorFlow (two plots that show raw images are skipped when the images are absent). Notebook 4 must be run before notebook 6, because the Random Forest model file (30 MB) is not tracked in git. Notebook 7 writes `models/svm.pkl`, which notebooks 6 and 8 load, so when retraining everything run 7 before 6. Notebook 1 needs the raw images ([data/README.md](data/README.md)) and TensorFlow.
+Notebooks 2–8 run directly from the tracked Parquet files; they need neither the raw images nor TensorFlow (two plots that show raw images are skipped when the images are absent). When retraining, run them in this order: notebook 6 writes `models/svm.pkl`, which notebooks 7 and 8 load, and notebook 7 also needs the Random Forest model file that notebook 4 writes (30 MB, not tracked in git). Notebook 1 needs the raw images ([data/README.md](data/README.md)) and TensorFlow.
 
 Run the app locally:
 
