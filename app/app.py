@@ -1,5 +1,5 @@
 import streamlit as st
-from PIL import Image
+from PIL import Image, ImageOps
 import numpy as np
 import joblib
 import os
@@ -13,8 +13,20 @@ st.set_page_config(
     layout="wide"
 )
 
-MODELS_DIR = os.path.join(os.path.dirname(__file__), "..", "models")
-FIGURES_DIR = os.path.join(os.path.dirname(__file__), "..", "reports", "figures")
+APP_DIR = os.path.dirname(__file__)
+MODELS_DIR = os.path.join(APP_DIR, "..", "models")
+FIGURES_DIR = os.path.join(APP_DIR, "..", "reports", "figures")
+
+# Demo images, all from the held-out test set: no model saw them during training.
+SAMPLES = {
+    "Healthy": "sample_Healthy.jpg",
+    "Early Blight": "sample_Early_Blight.jpg",
+    "Late Blight": "sample_Late_Blight.jpg",
+    "Leaf Mold": "sample_Leaf_Mold.jpg",
+    "Septoria Leaf Spot": "sample_Septoria_Leaf_Spot.jpg",
+    "Early Blight, the models disagree (1)": "demo_disagreement_EarlyBlight.jpg",
+    "Early Blight, the models disagree (2)": "demo_disagreement_EarlyBlight_2.jpg",
+}
 
 CLASS_LABELS = {
     "Early_Blight": "Early Blight",
@@ -120,6 +132,20 @@ def load_models():
     return extractor, preprocess_input, members, class_names, leaf_detector, healthy_detector
 
 
+def prepare_image(file):
+    """Open an image the way the training photos look: upright, RGB and square.
+
+    Phone photos store their rotation in EXIF metadata, which PIL ignores unless asked.
+    The training photos are square (256x256), so a 4:3 photo is cropped to its centre
+    square instead of being squashed when it is resized to 224x224.
+    """
+    image = ImageOps.exif_transpose(Image.open(file)).convert("RGB")
+    width, height = image.size
+    side = min(width, height)
+    left, top = (width - side) // 2, (height - side) // 2
+    return image.crop((left, top, left + side, top + side))
+
+
 def extract_features(image, extractor, preprocess_input):
     img = image.resize((224, 224))
     arr = np.array(img, dtype=np.float32)
@@ -167,17 +193,26 @@ def confidence_chart(probs, class_names):
 with st.sidebar:
     st.header("How it works")
     st.markdown("""
-1. **Upload** a tomato leaf image
+1. **Upload** a tomato leaf image, or try one of the samples
 2. **Extract features** using MobileNetV2 (pretrained on ImageNet)
 3. **Classify** with an ensemble of three models (Logistic Regression, XGBoost, SVM)
 4. **Safety checks** flag photos that are not a leaf, or a leaf that may have a disease the model was never trained on
 5. **Read the result** across the Diagnosis, Per-model, and Model comparison tabs
 """)
 
-uploaded_file = st.file_uploader("Choose a tomato leaf image", type=["jpg", "jpeg", "png"])
+source = st.radio("Image source", ["Upload a photo", "Try a sample"], horizontal=True,
+                  label_visibility="collapsed")
+image = None
+if source == "Upload a photo":
+    uploaded_file = st.file_uploader("Choose a tomato leaf image", type=["jpg", "jpeg", "png"])
+    if uploaded_file is not None:
+        image = prepare_image(uploaded_file)
+else:
+    sample = st.selectbox("Sample leaf (the name is its true class)", list(SAMPLES))
+    st.caption("All samples come from the held-out test set, so no model saw them during training.")
+    image = prepare_image(os.path.join(APP_DIR, SAMPLES[sample]))
 
-if uploaded_file is not None:
-    image = Image.open(uploaded_file).convert("RGB")
+if image is not None:
 
     with st.spinner("Loading models..."):
         extractor, preprocess_input, members, class_names, leaf_detector, healthy_detector = load_models()
@@ -246,7 +281,7 @@ if uploaded_file is not None:
         col_img, col_results = st.columns([1, 1])
 
         with col_img:
-            st.image(image, caption="Uploaded image", width="stretch")
+            st.image(image, caption="Input image (centre square, as the model sees it)", width="stretch")
 
         with col_results:
             if not_leaf:
@@ -318,23 +353,24 @@ if uploaded_file is not None:
         )
 
         comparison = pd.DataFrame([
-            {"Model": "Logistic Regression (baseline)", "Test accuracy": "94.8%", "Macro F1": "0.941", "Note": "Strong, tiny, fast"},
-            {"Model": "Random Forest", "Test accuracy": "86.4%", "Macro F1": "0.835", "Note": "Overfits; dropped from the ensemble"},
-            {"Model": "XGBoost", "Test accuracy": "94.4%", "Macro F1": "0.934", "Note": "Ties the baseline"},
-            {"Model": "SVM", "Test accuracy": "95.5%", "Macro F1": "0.947", "Note": "Best single model"},
-            {"Model": "Ensemble (LR + XGBoost + SVM)", "Test accuracy": "96.1%", "Macro F1": "0.955", "Note": "Final model"},
+            {"Model": "Logistic Regression (baseline)", "Test accuracy": "93.9%", "Macro F1": "0.932", "Note": "Strong, tiny, fast"},
+            {"Model": "Random Forest", "Test accuracy": "84.6%", "Macro F1": "0.813", "Note": "Overfits; dropped from the ensemble"},
+            {"Model": "XGBoost", "Test accuracy": "93.8%", "Macro F1": "0.929", "Note": "Ties the baseline"},
+            {"Model": "SVM", "Test accuracy": "95.2%", "Macro F1": "0.946", "Note": "Best single model"},
+            {"Model": "Ensemble (LR + XGBoost + SVM)", "Test accuracy": "95.6%", "Macro F1": "0.950", "Note": "Final model"},
         ])
         st.table(comparison.set_index("Model"))
         st.caption(
             "The ensemble is the best overall and beats the baseline significantly "
-            "(McNemar p = 0.005). Early Blight is the hardest class for every model."
+            "(McNemar p = 0.001). Early Blight is the hardest class for every model."
         )
 
         figures = [
             ("confusion_matrices_comparison.png", "Confusion matrices side by side"),
             ("roc_curves.png", "ROC curves"),
             ("precision_recall_curves.png", "Precision-recall curves"),
-            ("learning_curves.png", "Learning curves (train vs test)"),
+            ("calibration_curves.png", "Calibration: does a confidence of 90% mean 90%?"),
+            ("learning_curves.png", "Learning curves (training vs cross-validation score)"),
         ]
         for fname, caption in figures:
             path = os.path.join(FIGURES_DIR, fname)
