@@ -208,7 +208,7 @@
     <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Opening</div>
     <h2>Problem and Motivation</h2>
-    <p class="subtext">Tomato crops suffer from fungal and bacterial diseases that are treatable if caught early, but most growers rely on visual inspection with no diagnostic tool. <b style="color:#4ad99b;">Our goal:</b> a web app that takes a photo of a leaf and says whether it is healthy or shows a specific disease, using features from a pretrained image model, <em>without</em> training a neural network from scratch.</p>
+    <p class="subtext">Tomato crops suffer from fungal and fungus-like diseases that are treatable if caught early, but most growers rely on visual inspection with no diagnostic tool. <b style="color:#4ad99b;">Our goal:</b> a web app that takes a photo of a leaf and says whether it is healthy or shows a specific disease, using features from a pretrained image model, <em>without</em> training a neural network from scratch.</p>
     <div class="imgband tall">
       <figure><img src="deck_figures/five_classes.png" alt="the five tomato leaf classes"><figcaption>The five classes we classify: one healthy, four diseases. Telling them apart by eye is exactly the task growers struggle with.</figcaption></figure>
     </div>
@@ -220,9 +220,9 @@
     <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Data and Pipeline</div>
     <h2>Dataset and Data Quality</h2>
-    <p class="subtext">PlantVillage tomato subset (CC BY 4.0) &middot; ~7,200 images across 5 classes &middot; all 256&times;256 RGB, 14 duplicates dropped.</p>
+    <p class="subtext">PlantVillage tomato subset &middot; ~7,200 images across 5 classes &middot; all 256&times;256 RGB, 14 duplicates dropped.</p>
     <div class="imgband tall">
-      <figure><img src="../reports/figures/class_distribution.png" alt="class distribution"><figcaption><b style="color:#4ad99b;">Class imbalance:</b> Late Blight has ~2&times; the smallest classes, so we report macro F1, not plain accuracy.</figcaption></figure>
+      <figure><img src="../reports/figures/class_distribution.png" alt="class distribution"><figcaption><b style="color:#4ad99b;">Class imbalance:</b> Late Blight has ~2&times; the smallest classes, so we report macro F1 alongside accuracy.</figcaption></figure>
       <figure><img src="deck_figures/sample_images_hires.png" alt="sample leaves per class"><figcaption>Sample leaves per class</figcaption></figure>
     </div>
     <div class="pagenum">3</div>
@@ -248,12 +248,12 @@
         <div class="arrow">&darr;</div>
         <div class="box glass">Two safety checks</div>
         <div class="arrow">&darr;</div>
-        <div class="box final glass">Diagnosis</div>
+        <div class="box final glass">Diagnosis or warning</div>
       </div>
       <div class="flowside">
         <div class="pt"><b>No neural-network training.</b> MobileNetV2 is a fixed feature extractor.</div>
         <div class="pt"><b>Classical models</b> (Logistic Regression, XGBoost, SVM) run on the extracted features.</div>
-        <div class="pt"><b>Two anomaly detectors</b> flag inputs the models should not be trusted on.</div>
+        <div class="pt"><b>Two anomaly detectors</b> warn when a photo is not a leaf photo, or when a "Healthy" answer does not look like healthy leaves.</div>
       </div>
     </div>
     <div class="pagenum">4</div>
@@ -269,8 +269,8 @@
       <div class="diag-main"><img src="deck_figures/transfer_learning_diagram.png" alt="transfer learning: frozen layers, cut, our classifier"></div>
       <div class="diag-sub"><img src="deck_figures/feature_vector_strip.png" alt="image to 1280-d feature vector"></div>
       <div class="takerow">
-        <div class="pt"><b>Why freeze?</b> ~3.4M parameters would overfit ~7,000 images if trained. We only train the small classifier on top.</div>
-        <div class="pt"><b>Reproducible.</b> Vectors are saved once to a Parquet file; every model and notebook reads the same file.</div>
+        <div class="pt"><b>Why freeze?</b> No GPU or network training needed. Features are computed once from 5,767 training images, and every classical model is compared on identical inputs.</div>
+        <div class="pt"><b>Reproducible.</b> Vectors are saved once to a Parquet file; every model and notebook reads the same file. We train classical models on the saved features.</div>
       </div>
     </div>
     <div class="pagenum">5</div>
@@ -283,7 +283,7 @@
     <h2>The Leak-Free Split (our audit story)</h2>
     <p class="subtext">PlantVillage photographs the same leaf several times. If two photos of one leaf land on opposite sides of the split, the model is tested on something it has effectively already seen. That is <b style="color:#4ad99b;">data leakage</b>, and it inflates every score.</p>
     <div class="imgband tall">
-      <figure><img src="deck_figures/leak_split_diagram.png" alt="leaky vs grouped split"><figcaption>An early version leaked silently (the grouping key was computed wrongly). Fix: <code>StratifiedGroupKFold</code> on a leaf ID, plus an assertion that no leaf appears in both sets. We caught it in an audit and corrected every downstream number.</figcaption></figure>
+      <figure><img src="deck_figures/leak_split_diagram.png" alt="leaky vs grouped split"><figcaption>The split was already grouped by leaf, but a Late Blight series photographed the same leaf on several days under different filenames, so 37 test images had a sibling in training. Fix: extend the leaf-ID rule to strip day suffixes, re-run all models. An assertion confirms no leaf appears in both sets.</figcaption></figure>
     </div>
     <div class="pagenum">6</div>
   </section>
@@ -293,7 +293,7 @@
     <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Exploratory Analysis</div>
     <h2>Exploratory Analysis and Separability</h2>
-    <p class="subtext">The paradox: by plain distance the classes overlap (silhouette ~0.06, only Healthy clearly apart), yet the models reach 93&ndash;96% accuracy. A classifier learns <em>which feature directions matter</em> from the labels; an unsupervised distance does not. k-means without labels never recovers the five classes (ARI &le; 0.31).</p>
+    <p class="subtext">The paradox: by plain distance the classes overlap (silhouette ~0.06, only Healthy clearly apart), yet the best models reach 94&ndash;96% accuracy. A classifier learns <em>which feature directions matter</em> from the labels; an unsupervised distance does not. k-means without labels never recovers the five classes (ARI &le; 0.32).</p>
     <div class="imgband tall">
       <figure><img src="../reports/figures/tsne_feature_space.png" alt="t-SNE"><figcaption>t-SNE of the 1,280-d features: classes partly overlap.</figcaption></figure>
       <figure><img src="../reports/figures/silhouette_by_class.png" alt="silhouette"><figcaption>Silhouette by class (mean 0.059): only Healthy stands clearly apart.</figcaption></figure>
@@ -312,7 +312,7 @@
           <li>A linear model: the performance floor every other model must beat.</li>
           <li>Grouped 5-fold cross-validation on the training set only.</li>
           <li><b>Test accuracy 93.9%, macro F1 0.932.</b> Already strong, because MobileNet features are close to linearly separable.</li>
-          <li>High bias, low variance (Lab 6): simple, fast, tiny (0.03 MB).</li>
+          <li>Simplest model family (linear). Fits the training set perfectly because the features are close to linearly separable. Fast and tiny (0.03 MB).</li>
         </ul>
       </div>
       <div class="visual">
@@ -330,7 +330,7 @@
     <p class="subtext">The proposal named Random Forest as the "improved model". Testing showed it underperforms, which is why we went further.</p>
     <div class="imgband tall">
       <figure><img src="../reports/figures/rf_feature_importance.png" alt="RF importance"><figcaption><b style="color:#4ad99b;">Random Forest</b> (bagging, Lab 4): tuned with GridSearchCV. Underperforms (macro F1 0.813) and overfits most.</figcaption></figure>
-      <figure><img src="../reports/figures/xgb_validation_curve.png" alt="XGB validation"><figcaption><b style="color:#4ad99b;">XGBoost</b> (boosting, Lab 4): balanced class weights. A large step up (macro F1 0.929), ties the baseline, finds Early Blight far more often.</figcaption></figure>
+      <figure><img src="../reports/figures/xgb_validation_curve.png" alt="XGB validation"><figcaption><b style="color:#4ad99b;">XGBoost</b> (boosting, Lab 4): balanced class weights. A large step up (macro F1 0.929), ties the baseline, finds Early Blight far more often than the Random Forest.</figcaption></figure>
     </div>
     <div class="pagenum">9</div>
   </section>
@@ -348,7 +348,7 @@
           <li><b>Macro F1 0.950</b>, best of the project, significantly above the baseline (McNemar p = 0.001). Improves every class.</li>
           <li>Stacking was no better than the plain average, so we kept the simpler one.</li>
         </ul>
-        <div class="note-beyond">The SVM and ensemble go beyond the proposal (which only listed XGBoost as optional). The only model that genuinely beats the baseline.</div>
+        <div class="note-beyond">The SVM and ensemble go beyond the proposal (which only listed XGBoost as optional). The SVM is the best single model. The ensemble does not significantly improve accuracy over the SVM alone (McNemar p = 0.46), but achieves the best calibration (Brier 0.071 vs 0.091) and best ROC-AUC (0.996 vs 0.990).</div>
       </div>
       <div class="visual">
         <img src="../reports/figures/ensemble_confusion_matrix.png" alt="ensemble confusion matrix">
@@ -376,7 +376,7 @@
     <h2>Why Two Detectors, Not One</h2>
     <p class="subtext">The proposal used a single Isolation Forest on healthy leaves. We measured it flagging most <b style="color:#4ad99b;">correct</b> predictions as unreliable, so we rebuilt it into two detectors. A fix made after measuring the original.</p>
     <div class="imgband tall">
-      <figure><img src="deck_figures/safety_falsealarm.png" alt="false alarm before and after"><figcaption>The rebuild cut false alarms on correctly-classified diseased leaves from ~75% to ~4%, while catching ~95% of non-leaf photos.</figcaption></figure>
+      <figure><img src="deck_figures/safety_falsealarm.png" alt="false alarm before and after"><figcaption>The rebuild cut false alarms on correctly-classified diseased leaves from ~75% to ~2%, while catching ~95% of non-leaf photos.</figcaption></figure>
     </div>
     <div class="pagenum">12</div>
   </section>
@@ -420,7 +420,7 @@
           <tr><td>Septoria</td><td class="stay">Septoria</td><td class="flip">Late Blight</td><td class="flip">Late Blight</td></tr>
         </table>
         <ul>
-          <li>4 of 5 leaves change class; several drift to <b>Late Blight</b>, the majority class, the catch-all for uncertain inputs.</li>
+          <li>4 of the 5 leaves we tested change class (3 shown); several drift to <b>Late Blight</b>, the largest class.</li>
         </ul>
       </div>
       <div class="visual">
@@ -438,7 +438,7 @@
     <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Boundaries (2 of 2)</div>
     <h2>How we handle out-of-distribution inputs</h2>
-    <p class="subtext">The safety checks are our response, presented as a check with measured, honest limits. Not a hero feature. Non-leaf photos are caught reliably (~95%), but the detectors flag unseen tomato diseases only rarely (0&ndash;9%). A real and openly stated limitation.</p>
+    <p class="subtext">The safety checks are our response, presented as a check with measured, honest limits. Not a hero feature. Non-leaf photos are caught reliably (~95%), but the detectors flag unseen tomato diseases only rarely (0&ndash;8%). A real and openly stated limitation. Known gaps: Target Spot (33%) and Spider Mites (27%) are classified as Healthy with no warning.</p>
     <div class="imgband tall">
       <figure><img src="deck_figures/ood_outcomes.png" alt="OOD outcomes"><figcaption>Green = reliably caught, red = mostly slips through. The point is awareness of the boundary, not a claim to have solved it.</figcaption></figure>
     </div>
@@ -461,9 +461,9 @@
           <div class="s-label">Ensemble accuracy: LR + XGBoost + SVM. Best single model was 95.2%.</div>
         </div>
         <ul>
-          <li>An audit that caught real data leakage, then eliminated it entirely.</li>
+          <li>An audit that caught real data leakage. No known leak remains.</li>
           <li>An ensemble that genuinely beats the baseline, statistically significant.</li>
-          <li>Two safety detectors that cut false alarms from 75% to 4%.</li>
+          <li>Two safety detectors that cut false alarms from 75% to 2%.</li>
           <li>Lab photos only, no field validation. Early Blight remains the hardest class (F1 0.888).</li>
         </ul>
       </div>
@@ -473,7 +473,7 @@
           <div class="ct-label">Ensemble macro F1, best overall</div>
         </div>
         <div class="c-tile c-tile-blue glass">
-          <div class="ct-num">75% → 4%</div>
+          <div class="ct-num">75% → 2%</div>
           <div class="ct-label">False alarms after detector rebuild</div>
         </div>
         <div class="c-tile c-tile-green glass">
