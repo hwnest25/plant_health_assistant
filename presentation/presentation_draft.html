@@ -128,10 +128,12 @@
     border-left: 3px solid #3eb489; flex: 1; max-width: 46%; }
   .takerow .pt b { color: #fff; }
 
-  /* safety checks slide (slide 11): flow left, big chart right */
-  .safetywrap { display: flex; gap: 5%; flex: 1; min-height: 0; margin-top: 0.5em; align-items: stretch; }
-  .safetywrap .flow-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .safetywrap .chart-col { flex: 1.6; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  /* safety checks slide (slide 11): flow + chart side by side, both tall */
+  .safetywrap { display: flex; gap: 4%; flex: 1; min-height: 0; margin-top: 0.5em; align-items: stretch; }
+  .safetywrap .flow-col { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .safetywrap .flow-col img { max-width: 100%; max-height: 100%; width: auto; object-fit: contain;
+    border-radius: 6px; border: 1px solid #232838; }
+  .safetywrap .chart-col { flex: 1.7; display: flex; align-items: center; justify-content: center; min-height: 0; }
   .safetywrap .chart-col img { max-width: 100%; max-height: 100%; width: auto; object-fit: contain;
     border-radius: 6px; border: 1px solid #232838; }
 
@@ -228,7 +230,7 @@
     <p class="sub">Classifying tomato leaf diseases from images using transfer-learning features</p>
     <div class="meta">
       Data Science Fundamentals, Semester 3 &nbsp;&middot;&nbsp; Lecturer: Rhythm Bhatia<br>
-      Hope &middot; Tamim &middot; Rodrigo
+      Hope &middot; Rodrigo &middot; Tamim
     </div>
   </section>
 
@@ -399,7 +401,7 @@
     <p class="subtext">The classifier always answers with one of five classes. Two gates decide whether to trust it.</p>
     <div class="safetywrap">
       <div class="flow-col">
-        <img class="framed" src="deck_figures/safety_flow.png" alt="safety decision flow" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;border:1px solid #232838;">
+        <img src="deck_figures/safety_flow_vertical.png" alt="safety decision flow">
       </div>
       <div class="chart-col">
         <img src="deck_figures/safety_falsealarm_v2.png" alt="warning rates before and after the rebuild">
@@ -528,9 +530,9 @@
         <div class="role">Baseline, evaluation, deployment</div>
         <ul>
           <li>Logistic Regression baseline: training, confusion matrix, 5-fold cross-validation</li>
-          <li>Model comparison: metrics table, ROC and PR curves, bias-variance, error inspection</li>
-          <li>Deployment to Streamlit Community Cloud</li>
+          <li>Model comparison: metrics table, ROC curves, PR curves, calibration, bias-variance, error inspection</li>
           <li>Conclusion and limitations</li>
+          <li>Deployment to Streamlit Community Cloud</li>
         </ul>
       </div>
       <div class="card glass">
@@ -555,7 +557,7 @@
     <div class="meta">
       Live demo: <span class="todo">link to be added after deployment</span><br>
       Code: <a href="https://github.com/hwnest25/plant_health_assistant" target="_blank" rel="noopener">github.com/hwnest25/plant_health_assistant</a><br>
-      Hope &middot; Tamim &middot; Rodrigo
+      Hope &middot; Rodrigo &middot; Tamim
     </div>
   </section>
 
