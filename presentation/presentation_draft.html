@@ -18,6 +18,8 @@
     position: relative;
     width: 100vw; height: 56.25vw;      /* 16:9 */
     max-height: 100vh; max-width: 177.78vh;
+    /* text scales with the stage instead of staying at 16px: 16px on a 1440px-wide stage */
+    font-size: min(1.111vw, 1.975vh);
   }
 
   .slide {
@@ -126,9 +128,9 @@
     border-left: 3px solid #3eb489; flex: 1; max-width: 46%; }
   .takerow .pt b { color: #fff; }
 
-  /* diagram-on-top + supporting figure/note row (slides 11, 12) */
+  /* diagram-on-top + supporting figure/note row (slide 11) */
   .topfig { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 0.8em; margin-top: 0.5em; }
-  .topfig .main { flex: 1.5; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .topfig .main { flex: 1.25; min-height: 0; display: flex; align-items: center; justify-content: center; }
   .topfig .main img { max-width: 100%; max-height: 100%; width: auto; object-fit: contain; }
   .topfig .row { flex: 1; min-height: 0; display: flex; gap: 3%; align-items: center; }
   .topfig .row .fig { flex: 1.1; height: 100%; display: flex; align-items: center; justify-content: center; }
@@ -178,6 +180,36 @@
   .c-tile-orange .ct-num { color: #f0954e; }
   .c-tile-red    .ct-num { color: #f07070; }
 
+  /* three takeaways under one framed diagram (slide 6) */
+  .takerow.three { gap: 1.8em; }
+  .takerow.three .pt { max-width: 32%; font-size: 0.9em; }
+  img.framed { border-radius: 6px; border: 1px solid #232838; }
+
+  /* table beside notes on top, one wide figure below (slide 12) */
+  .cmp { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 0.9em; margin-top: 0.7em; }
+  .cmp .top { display: flex; gap: 4%; align-items: center; }
+  .cmp .top table { flex: 1.5 1 0; width: auto; margin: 0; }
+  .cmp .top .side { flex: 1 1 0; font-size: 0.95em; line-height: 1.5; color: #cdd3e0;
+    padding-left: 0.9em; border-left: 3px solid rgba(62,180,137,0.6); }
+  .cmp .top .side b { color: #4ad99b; }
+  .cmp figure { flex: 1; min-height: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; }
+  .cmp figure img { max-width: 100%; max-height: 84%; width: auto; object-fit: contain;
+    border-radius: 6px; border: 1px solid #232838; }
+  .cmp figcaption { font-size: 0.72em; color: #8a93a6; margin-top: 0.5em; line-height: 1.4; text-align: center; }
+
+  /* team cards (slide 16) */
+  .team { display: flex; gap: 2.5%; min-height: 0; align-items: stretch; margin: 2em 0 auto; }
+  .team .card { flex: 1; padding: 1.5em 1.6em 1.2em; display: flex; flex-direction: column; }
+  .team .card .who { font-size: 1.45em; font-weight: 700; color: #4ad99b; line-height: 1.15; }
+  .team .card .role { font-size: 0.77em; color: #aeb6c6; line-height: 1.4; margin: 0.3em 0 1em; }
+  .team .card ul { margin: 0 0 0 1.1em; padding: 0; }
+  .team .card li { font-size: 0.95em; color: #d2d8e4; line-height: 1.5; margin-bottom: 0.6em; }
+
+  /* closing slide */
+  .meta a { color: #4ad99b; text-decoration: none; }
+  .meta .todo { color: #f0954e; font-weight: 600; }
+
   /* nav */
   .nav { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
     display: flex; gap: 10px; align-items: center; z-index: 10; }
@@ -220,7 +252,7 @@
     <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Data and Pipeline</div>
     <h2>Dataset and Data Quality</h2>
-    <p class="subtext">PlantVillage tomato subset &middot; ~7,200 images across 5 classes &middot; all 256&times;256 RGB, 14 duplicates dropped.</p>
+    <p class="subtext">PlantVillage tomato subset &middot; 7,209 images across 5 classes &middot; all 256&times;256 RGB &middot; 14 exact duplicates dropped.</p>
     <div class="imgband tall">
       <figure><img src="../reports/figures/class_distribution.png" alt="class distribution"><figcaption><b style="color:#4ad99b;">Class imbalance:</b> Late Blight has ~2&times; the smallest classes, so we report macro F1 alongside accuracy.</figcaption></figure>
       <figure><img src="deck_figures/sample_images_hires.png" alt="sample leaves per class"><figcaption>Sample leaves per class</figcaption></figure>
@@ -269,7 +301,7 @@
       <div class="diag-main"><img src="deck_figures/transfer_learning_diagram.png" alt="transfer learning: frozen layers, cut, our classifier"></div>
       <div class="diag-sub"><img src="deck_figures/feature_vector_strip.png" alt="image to 1280-d feature vector"></div>
       <div class="takerow">
-        <div class="pt"><b>Why freeze?</b> No GPU or network training needed. Features are computed once from 5,767 training images, and every classical model is compared on identical inputs.</div>
+        <div class="pt"><b>Why freeze?</b> No GPU or network training needed. Features are computed once for all 7,209 images, and every classical model is compared on identical inputs.</div>
         <div class="pt"><b>Reproducible.</b> Vectors are saved once to a Parquet file; every model and notebook reads the same file. We train classical models on the saved features.</div>
       </div>
     </div>
@@ -282,8 +314,13 @@
     <div class="kicker">Data and Pipeline</div>
     <h2>The Leak-Free Split (our audit story)</h2>
     <p class="subtext">PlantVillage photographs the same leaf several times. If two photos of one leaf land on opposite sides of the split, the model is tested on something it has effectively already seen. That is <b style="color:#4ad99b;">data leakage</b>, and it inflates every score.</p>
-    <div class="imgband tall">
-      <figure><img src="deck_figures/leak_split_diagram.png" alt="leaky vs grouped split"><figcaption>The split was already grouped by leaf, but a Late Blight series photographed the same leaf on several days under different filenames, so 37 test images had a sibling in training. Fix: extend the leaf-ID rule to strip day suffixes, re-run all models. An assertion confirms no leaf appears in both sets.</figcaption></figure>
+    <div class="diagstack">
+      <div class="diag-main"><img class="framed" src="deck_figures/leak_split_diagram_v2.png" alt="leaky vs grouped split: the repeated leaf is ringed and pointed to in both the training and the test set"></div>
+      <div class="takerow three">
+        <div class="pt"><b>First audit.</b> The split called a grouped splitter, but the leaf key was unique per image, so nothing was grouped.</div>
+        <div class="pt"><b>Second pass.</b> One Late Blight series photographed the same leaf on several days, so 37 test images still had a sibling in training.</div>
+        <div class="pt"><b>Now.</b> <code>StratifiedGroupKFold</code> on a corrected leaf ID keeps all 324 multi-photo leaves (814 images) on one side. Every model was re-run.</div>
+      </div>
     </div>
     <div class="pagenum">6</div>
   </section>
@@ -293,7 +330,7 @@
     <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Exploratory Analysis</div>
     <h2>Exploratory Analysis and Separability</h2>
-    <p class="subtext">The paradox: by plain distance the classes overlap (silhouette ~0.06, only Healthy clearly apart), yet the best models reach 94&ndash;96% accuracy. A classifier learns <em>which feature directions matter</em> from the labels; an unsupervised distance does not. k-means without labels never recovers the five classes (ARI &le; 0.32).</p>
+    <p class="subtext">The paradox: by plain distance the classes overlap (silhouette ~0.06, only Healthy clearly apart), yet the best models reach 94&ndash;96% accuracy. A classifier learns <em>which feature directions matter</em> from the labels; an unsupervised distance does not. k-means without labels never recovers the five classes (ARI &le; 0.31).</p>
     <div class="imgband tall">
       <figure><img src="../reports/figures/tsne_feature_space.png" alt="t-SNE"><figcaption>t-SNE of the 1,280-d features: classes partly overlap.</figcaption></figure>
       <figure><img src="../reports/figures/silhouette_by_class.png" alt="silhouette"><figcaption>Silhouette by class (mean 0.059): only Healthy stands clearly apart.</figcaption></figure>
@@ -327,10 +364,10 @@
     <div class="presenter"><b>Hope</b></div>
     <div class="kicker">Models</div>
     <h2>Tree Models: Random Forest and XGBoost</h2>
-    <p class="subtext">The proposal named Random Forest as the "improved model". Testing showed it underperforms, which is why we went further.</p>
+    <p class="subtext">The proposal named Random Forest as the "improved model". Testing showed it underperforms, which is why we went further. Both were tuned with grouped cross-validation on the training set. For XGBoost, all 1,280 features beat SelectKBest (300) and PCA (100): CV macro F1 0.907 vs 0.887 and 0.889.</p>
     <div class="imgband tall">
-      <figure><img src="../reports/figures/rf_feature_importance.png" alt="RF importance"><figcaption><b style="color:#4ad99b;">Random Forest</b> (bagging, Lab 4): tuned with GridSearchCV. Underperforms (macro F1 0.813) and overfits most.</figcaption></figure>
-      <figure><img src="../reports/figures/xgb_validation_curve.png" alt="XGB validation"><figcaption><b style="color:#4ad99b;">XGBoost</b> (boosting, Lab 4): balanced class weights. A large step up (macro F1 0.929), ties the baseline, finds Early Blight far more often than the Random Forest.</figcaption></figure>
+      <figure><img src="../reports/figures/rf_confusion_matrix.png" alt="Random Forest confusion matrix"><figcaption><b style="color:#4ad99b;">Random Forest</b> (bagging, Lab 4): tuned with GridSearchCV. Underperforms (macro F1 0.813) and overfits most: it finds only 83 of 200 Early Blight leaves.</figcaption></figure>
+      <figure><img src="../reports/figures/xgb_validation_curve.png" alt="XGB validation"><figcaption><b style="color:#4ad99b;">XGBoost</b> (boosting, Lab 4): 24-candidate RandomizedSearchCV, balanced class weights; the validation curve picks depth 2. A large step up (macro F1 0.929), ties the baseline, finds Early Blight far more often than the Random Forest (recall 0.86 vs 0.41).</figcaption></figure>
     </div>
     <div class="pagenum">9</div>
   </section>
@@ -342,13 +379,13 @@
     <h2>The Ensemble (final model)</h2>
     <div class="body">
       <div class="text">
-        <p class="lead">Add an SVM (a third, different kind of model), then average the probabilities of LR + XGBoost + SVM (soft voting).</p>
+        <p class="lead">Add an SVM (RBF kernel, tuned by grid search) as a third, different kind of model, then average the probabilities of LR + XGBoost + SVM (soft voting).</p>
         <ul>
           <li>Different kinds (linear, trees, kernel) are wrong on <em>different</em> images, so averaging lets two outvote a confidently-wrong third.</li>
-          <li><b>Macro F1 0.950</b>, best of the project, significantly above the baseline (McNemar p = 0.001). Improves every class.</li>
+          <li><b>Macro F1 0.950</b>, best of the project, significantly above the baseline (McNemar p = 0.001). Matches or improves every class.</li>
           <li>Stacking was no better than the plain average, so we kept the simpler one.</li>
         </ul>
-        <div class="note-beyond">The SVM and ensemble go beyond the proposal (which only listed XGBoost as optional). The SVM is the best single model. The ensemble does not significantly improve accuracy over the SVM alone (McNemar p = 0.46), but achieves the best calibration (Brier 0.071 vs 0.091) and best ROC-AUC (0.996 vs 0.990).</div>
+        <div class="note-beyond">The SVM and ensemble go beyond the proposal (which only listed XGBoost as optional). The SVM is the best single model. Over the SVM alone the ensemble's gain is not significant (McNemar p = 0.46), but it has the best Brier score (0.071 vs 0.091) and the best ROC-AUC (0.996 vs 0.990).</div>
       </div>
       <div class="visual">
         <img src="../reports/figures/ensemble_confusion_matrix.png" alt="ensemble confusion matrix">
@@ -357,28 +394,20 @@
     <div class="pagenum">10</div>
   </section>
 
-  <!-- 11 SAFETY CHECKS: the two-gate logic -->
+  <!-- 11 SAFETY CHECKS: the two gates, and why two detectors -->
   <section class="slide">
     <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Models</div>
-    <h2>Safety Checks: Two Gates</h2>
-    <p class="subtext">The classifier always answers with one of five classes. Two gates decide whether to trust it: a non-leaf detector on every image, and an unknown-disease detector when the answer is Healthy. Thresholds chosen from a ROC curve, not a guessed default.</p>
-    <div class="imgband tall">
-      <figure><img src="deck_figures/safety_flow.png" alt="safety decision flow"><figcaption>An image passes two gates before the diagnosis is trusted; either gate can reroute it to a warning.</figcaption></figure>
+    <h2>Safety Checks: Two Gates, Two Detectors</h2>
+    <p class="subtext">The classifier always answers with one of five classes. Two gates decide whether to trust it: a non-leaf detector on every image, and an unknown-disease detector when the answer is Healthy. Thresholds are read off a ROC curve on validation data, not a guessed default.</p>
+    <div class="topfig">
+      <div class="main"><img class="framed" src="deck_figures/safety_flow.png" alt="safety decision flow"></div>
+      <div class="row">
+        <div class="fig"><img src="deck_figures/safety_falsealarm_v2.png" alt="warning rates before and after the rebuild"></div>
+        <div class="side"><b>Why two detectors, not one.</b> The proposal used a single Isolation Forest trained on healthy leaves. We measured it: used as a general warning, it flags 72% of leaves with a known disease, which the classifier handles correctly. After the rebuild, 2.0% of known-disease and 6.6% of healthy test leaves get a warning, and 95.5% of non-leaf photos are caught.</div>
+      </div>
     </div>
     <div class="pagenum">11</div>
-  </section>
-
-  <!-- 12 SAFETY CHECKS: the evidence it works -->
-  <section class="slide">
-    <div class="presenter"><b>Rodrigo</b></div>
-    <div class="kicker">Models</div>
-    <h2>Why Two Detectors, Not One</h2>
-    <p class="subtext">The proposal used a single Isolation Forest on healthy leaves. We measured it flagging most <b style="color:#4ad99b;">correct</b> predictions as unreliable, so we rebuilt it into two detectors. A fix made after measuring the original.</p>
-    <div class="imgband tall">
-      <figure><img src="deck_figures/safety_falsealarm.png" alt="false alarm before and after"><figcaption>The rebuild cut false alarms on correctly-classified diseased leaves from ~75% to ~2%, while catching ~95% of non-leaf photos.</figcaption></figure>
-    </div>
-    <div class="pagenum">12</div>
   </section>
 
   <!-- 12 MODEL COMPARISON -->
@@ -386,26 +415,25 @@
     <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Evaluation and Results</div>
     <h2>Model Comparison</h2>
-    <p class="subtext">All five models on the same held-out test set (1,442 images). The ensemble beats the baseline significantly (McNemar p = 0.001); Early Blight is the hardest class for every model.</p>
-    <div class="body">
-      <div class="text">
-        <table style="font-size:1.05em;">
-          <tr><th>Model</th><th>Acc.</th><th>Macro F1</th></tr>
-          <tr><td>Logistic Regression</td><td>93.9%</td><td>0.932</td></tr>
-          <tr><td>Random Forest</td><td>84.6%</td><td class="warn">0.813</td></tr>
-          <tr><td>XGBoost</td><td>93.8%</td><td>0.929</td></tr>
-          <tr><td>SVM</td><td>95.2%</td><td>0.946</td></tr>
-          <tr><td><b>Ensemble</b></td><td class="win">95.6%</td><td class="win">0.950</td></tr>
+    <p class="subtext">All five models on the same held-out test set (1,442 images). At this size each score is uncertain by roughly &plusmn;1&ndash;1.5 points (ensemble macro F1 95% interval 0.937&ndash;0.961), so close models are compared with a paired McNemar test.</p>
+    <div class="cmp">
+      <div class="top">
+        <table>
+          <tr><th>Model</th><th>Acc.</th><th>Macro F1</th><th>ROC-AUC</th><th>Brier &darr;</th></tr>
+          <tr><td>Logistic Regression</td><td>93.9%</td><td>0.932</td><td>0.995</td><td>0.092</td></tr>
+          <tr><td>Random Forest</td><td>84.6%</td><td class="warn">0.813</td><td>0.976</td><td>0.313</td></tr>
+          <tr><td>XGBoost</td><td>93.8%</td><td>0.929</td><td>0.994</td><td>0.093</td></tr>
+          <tr><td>SVM</td><td>95.2%</td><td>0.946</td><td>0.990</td><td>0.091</td></tr>
+          <tr><td><b>Ensemble</b></td><td class="win">95.6%</td><td class="win">0.950</td><td class="win">0.996</td><td class="win">0.071</td></tr>
         </table>
+        <div class="side"><b>Significant:</b> ensemble vs. baseline (McNemar p = 0.001) and vs. XGBoost (p &lt; 0.001).<br><b>Not significant:</b> ensemble vs. SVM (p = 0.46).<br>Early Blight is the hardest class for every model.</div>
       </div>
-      <div class="visual">
-        <figure><img src="../reports/figures/ensemble_confusion_matrix.png" alt="Ensemble confusion matrix" style="max-height:420px;width:auto;"><figcaption>Ensemble: confusion matrix on 1,442 held-out images</figcaption></figure>
-      </div>
+      <figure><img src="../reports/figures/roc_curves.png" alt="ROC curves per class for Logistic Regression, SVM and the ensemble"><figcaption>ROC curves per class (one-vs-rest), zoomed in on the top-left corner. Macro AUC: Logistic Regression 0.995, SVM 0.990, ensemble 0.996. Early Blight is the lowest curve in every panel.</figcaption></figure>
     </div>
-    <div class="pagenum">13</div>
+    <div class="pagenum">12</div>
   </section>
 
-  <!-- 14 BACKGROUND -->
+  <!-- 13 BACKGROUND -->
   <section class="slide">
     <div class="presenter"><b>Hope</b></div>
     <div class="kicker">Boundaries (1 of 2)</div>
@@ -430,66 +458,124 @@
         </div>
       </div>
     </div>
-    <div class="pagenum">14</div>
+    <div class="pagenum">13</div>
   </section>
 
-  <!-- 15 HANDLING OOD -->
+  <!-- 14 HANDLING OOD -->
   <section class="slide">
     <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Boundaries (2 of 2)</div>
     <h2>How we handle out-of-distribution inputs</h2>
-    <p class="subtext">The safety checks are our response, presented as a check with measured, honest limits. Not a hero feature. Non-leaf photos are caught reliably (~95%), but the detectors flag unseen tomato diseases only rarely (0&ndash;8%). A real and openly stated limitation. Known gaps: Target Spot (33%) and Spider Mites (27%) are classified as Healthy with no warning.</p>
+    <p class="subtext">The safety checks are our response, presented as a check with measured, honest limits. Not a hero feature. Non-leaf photos are caught reliably (~95%), but the detectors flag unseen tomato diseases only rarely (0&ndash;9%). A real and openly stated limitation. Known gap: 33% of Target Spot and 27% of Spider Mite leaves are called Healthy with no warning.</p>
     <div class="imgband tall">
       <figure><img src="deck_figures/ood_outcomes.png" alt="OOD outcomes"><figcaption>Green = reliably caught, red = mostly slips through. The point is awareness of the boundary, not a claim to have solved it.</figcaption></figure>
     </div>
-    <div class="pagenum">15</div>
+    <div class="pagenum">14</div>
   </section>
 
-  <!-- 16 CONCLUSION -->
+  <!-- 15 CONCLUSION -->
   <section class="slide">
     <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Wrap-up</div>
     <h2>Conclusion and Limitations</h2>
     <div class="headline-stat">
       <div class="big">0.950 macro F1</div>
-      <div class="lbl">ensemble beats the baseline significantly (McNemar p = 0.001) on a genuinely leak-free test set</div>
+      <div class="lbl">ensemble of LR + XGBoost + SVM, significantly above the baseline (McNemar p = 0.001) on the leak-free test set</div>
     </div>
     <div class="concl-body">
       <div class="concl-left">
         <div class="big-stat glass">
           <div class="s-num">95.6%</div>
-          <div class="s-label">Ensemble accuracy: LR + XGBoost + SVM. Best single model was 95.2%.</div>
+          <div class="s-label">Ensemble accuracy. The best single model, the SVM, reaches 95.2%; that gap is not statistically significant.</div>
         </div>
         <ul>
-          <li>An audit that caught real data leakage. No known leak remains.</li>
-          <li>An ensemble that genuinely beats the baseline, statistically significant.</li>
-          <li>Two safety detectors that cut false alarms from 75% to 2%.</li>
-          <li>Lab photos only, no field validation. Early Blight remains the hardest class (F1 0.888).</li>
+          <li><b>Lab photos only.</b> No field validation, and changing only the background can flip the prediction.</li>
+          <li><b>Unseen diseases slip through.</b> 33% of Target Spot and 27% of Spider Mite leaves pass as Healthy with no warning.</li>
+          <li><b>Next steps.</b> Test on field photos; train on all ten PlantVillage tomato classes or fine-tune the feature extractor.</li>
         </ul>
       </div>
       <div class="concl-right">
         <div class="c-tile c-tile-green glass">
-          <div class="ct-num">0.950</div>
-          <div class="ct-label">Ensemble macro F1, best overall</div>
+          <div class="ct-num">Leak-free split</div>
+          <div class="ct-label">Two audit passes. 324 multi-photo leaves (814 images) kept on one side; no known leak remains.</div>
         </div>
         <div class="c-tile c-tile-blue glass">
-          <div class="ct-num">75% → 2%</div>
-          <div class="ct-label">False alarms after detector rebuild</div>
+          <div class="ct-num">72% → 2%</div>
+          <div class="ct-label">Known-disease leaves wrongly warned, before and after the detector rebuild</div>
         </div>
         <div class="c-tile c-tile-green glass">
-          <div class="ct-num">Leakage fixed</div>
-          <div class="ct-label">324 leaves / 814 repeat images separated</div>
+          <div class="ct-num">95.5%</div>
+          <div class="ct-label">Non-leaf photos caught, at 1.5% false alarms on tomato leaves</div>
         </div>
         <div class="c-tile c-tile-orange glass">
           <div class="ct-num">Early Blight</div>
-          <div class="ct-label">Hardest class. F1 0.888, lab photos only.</div>
+          <div class="ct-label">Hardest class for every model: F1 0.888 with the ensemble</div>
         </div>
+      </div>
+    </div>
+    <div class="pagenum">15</div>
+  </section>
+
+  <!-- 16 TEAM AND TASK SPLIT
+       Owners follow implementation_checklist.html (phases 0-11) plus the audit and ensemble phases
+       in implementation_journey.html. Deployment: the checklist says Rodrigo; the README and the
+       journey say Tamim. Settle this before presenting. -->
+  <section class="slide">
+    <div class="presenter"><b>All</b></div>
+    <div class="kicker">Wrap-up</div>
+    <h2>Team and Task Split</h2>
+    <p class="subtext">Who built what. Each phase was developed on its owner's branch and merged through a pull request.</p>
+    <div class="team">
+      <div class="card glass">
+        <div class="who">Hope</div>
+        <div class="role">Data pipeline, Random Forest, app</div>
+        <ul>
+          <li>Repository setup, EDA and data quality checks</li>
+          <li>MobileNetV2 feature extraction and the first train/test split</li>
+          <li>Random Forest: grid search, confusion matrix, feature importance</li>
+          <li>Streamlit app</li>
+          <li>Final notebook cleanup and the presentation deck</li>
+        </ul>
+      </div>
+      <div class="card glass">
+        <div class="who">Tamim</div>
+        <div class="role">Baseline and evaluation</div>
+        <ul>
+          <li>Logistic Regression baseline: training, confusion matrix, 5-fold cross-validation</li>
+          <li>Model comparison: metrics table, confusion matrices, bias-variance analysis</li>
+          <li>Conclusion and limitations</li>
+        </ul>
+      </div>
+      <div class="card glass">
+        <div class="who">Rodrigo</div>
+        <div class="role">Visualisation, audit, final model, safety checks</div>
+        <ul>
+          <li>Feature-space visualisation: t-SNE, pixel intensities, class distances, silhouette</li>
+          <li>Audit and fixes: leak-free split, XGBoost, two-detector rebuild</li>
+          <li>SVM and the soft-voting ensemble</li>
+          <li>Isolation Forest anomaly detection and the domain-shift evaluation</li>
+          <li>Deployment</li>
+        </ul>
       </div>
     </div>
     <div class="pagenum">16</div>
   </section>
 
+  <!-- 17 THANK YOU (not counted towards the 15-slide limit) -->
+  <section class="slide title">
+    <div class="tag">Thank you</div>
+    <h1>Questions?</h1>
+    <p class="sub">Try the app and read the code</p>
+    <div class="meta">
+      Live demo: <span class="todo">link to be added after deployment</span><br>
+      Code: <a href="https://github.com/hwnest25/plant_health_assistant" target="_blank" rel="noopener">github.com/hwnest25/plant_health_assistant</a><br>
+      Hope &middot; Tamim &middot; Rodrigo
+    </div>
+  </section>
+
 </div>
+
+<div class="nav"></div>
 
 <div class="nav">
   <button onclick="go(-1)">&larr; Prev</button>
