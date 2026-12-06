@@ -128,17 +128,12 @@
     border-left: 3px solid #3eb489; flex: 1; max-width: 46%; }
   .takerow .pt b { color: #fff; }
 
-  /* diagram-on-top + supporting figure/note row (slide 11) */
-  .topfig { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 0.8em; margin-top: 0.5em; }
-  .topfig .main { flex: 1.25; min-height: 0; display: flex; align-items: center; justify-content: center; }
-  .topfig .main img { max-width: 100%; max-height: 100%; width: auto; object-fit: contain; }
-  .topfig .row { flex: 1; min-height: 0; display: flex; gap: 3%; align-items: center; }
-  .topfig .row .fig { flex: 1.1; height: 100%; display: flex; align-items: center; justify-content: center; }
-  .topfig .row .fig img { max-width: 100%; max-height: 100%; width: auto; object-fit: contain;
+  /* safety checks slide (slide 11): flow left, big chart right */
+  .safetywrap { display: flex; gap: 5%; flex: 1; min-height: 0; margin-top: 0.5em; align-items: stretch; }
+  .safetywrap .flow-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .safetywrap .chart-col { flex: 1.6; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .safetywrap .chart-col img { max-width: 100%; max-height: 100%; width: auto; object-fit: contain;
     border-radius: 6px; border: 1px solid #232838; }
-  .topfig .row .side { flex: 1; font-size: 0.95em; line-height: 1.5; color: #cdd3e0;
-    padding-left: 0.9em; border-left: 3px solid #3eb489; }
-  .topfig .row .side b { color: #4ad99b; }
 
   /* glassmorphism utility — applied to cards, tiles, flow boxes, callouts */
   .glass {
@@ -185,16 +180,18 @@
   .takerow.three .pt { max-width: 32%; font-size: 0.9em; }
   img.framed { border-radius: 6px; border: 1px solid #232838; }
 
-  /* table beside notes on top, one wide figure below (slide 12) */
-  .cmp { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 0.9em; margin-top: 0.7em; }
-  .cmp .top { display: flex; gap: 4%; align-items: center; }
-  .cmp .top table { flex: 1.5 1 0; width: auto; margin: 0; }
-  .cmp .top .side { flex: 1 1 0; font-size: 0.95em; line-height: 1.5; color: #cdd3e0;
+  /* table + ROC side by side (slide 12) */
+  .cmp { display: flex; gap: 4%; flex: 1; min-height: 0; margin-top: 0.7em; align-items: stretch; }
+  .cmp .tbl-col { flex: 1.3; display: flex; flex-direction: column; justify-content: center; }
+  .cmp .tbl-col table { font-size: 1.0em; }
+  .cmp .tbl-col table th { font-size: 0.95em; padding: 0.65em 0.75em; }
+  .cmp .tbl-col table td { padding: 0.6em 0.75em; }
+  .cmp .tbl-col .side { font-size: 0.90em; line-height: 1.5; color: #cdd3e0; margin-top: 0.9em;
     padding-left: 0.9em; border-left: 3px solid rgba(62,180,137,0.6); }
-  .cmp .top .side b { color: #4ad99b; }
-  .cmp figure { flex: 1; min-height: 0; display: flex; flex-direction: column;
+  .cmp .tbl-col .side b { color: #4ad99b; }
+  .cmp figure { flex: 1.2; min-height: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; }
-  .cmp figure img { max-width: 100%; max-height: 84%; width: auto; object-fit: contain;
+  .cmp figure img { max-width: 100%; max-height: 100%; width: auto; object-fit: contain;
     border-radius: 6px; border: 1px solid #232838; }
   .cmp figcaption { font-size: 0.72em; color: #8a93a6; margin-top: 0.5em; line-height: 1.4; text-align: center; }
 
@@ -399,12 +396,13 @@
     <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Models</div>
     <h2>Safety Checks: Two Gates, Two Detectors</h2>
-    <p class="subtext">The classifier always answers with one of five classes. Two gates decide whether to trust it: a non-leaf detector on every image, and an unknown-disease detector when the answer is Healthy. Thresholds are read off a ROC curve on validation data, not a guessed default.</p>
-    <div class="topfig">
-      <div class="main"><img class="framed" src="deck_figures/safety_flow.png" alt="safety decision flow"></div>
-      <div class="row">
-        <div class="fig"><img src="deck_figures/safety_falsealarm_v2.png" alt="warning rates before and after the rebuild"></div>
-        <div class="side"><b>Why two detectors, not one.</b> The proposal used a single Isolation Forest trained on healthy leaves. We measured it: used as a general warning, it flags 72% of leaves with a known disease, which the classifier handles correctly. After the rebuild, 2.0% of known-disease and 6.6% of healthy test leaves get a warning, and 95.5% of non-leaf photos are caught.</div>
+    <p class="subtext">The classifier always answers with one of five classes. Two gates decide whether to trust it.</p>
+    <div class="safetywrap">
+      <div class="flow-col">
+        <img class="framed" src="deck_figures/safety_flow.png" alt="safety decision flow" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;border:1px solid #232838;">
+      </div>
+      <div class="chart-col">
+        <img src="deck_figures/safety_falsealarm_v2.png" alt="warning rates before and after the rebuild">
       </div>
     </div>
     <div class="pagenum">11</div>
@@ -415,9 +413,9 @@
     <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Evaluation and Results</div>
     <h2>Model Comparison</h2>
-    <p class="subtext">All five models on the same held-out test set (1,442 images). At this size each score is uncertain by roughly &plusmn;1&ndash;1.5 points (ensemble macro F1 95% interval 0.937&ndash;0.961), so close models are compared with a paired McNemar test.</p>
+    <p class="subtext">All five models on the same held-out test set (1,442 images). Ensemble vs. baseline: McNemar p = 0.001. Ensemble vs. SVM: p = 0.46 (not significant).</p>
     <div class="cmp">
-      <div class="top">
+      <div class="tbl-col">
         <table>
           <tr><th>Model</th><th>Acc.</th><th>Macro F1</th><th>ROC-AUC</th><th>Brier &darr;</th></tr>
           <tr><td>Logistic Regression</td><td>93.9%</td><td>0.932</td><td>0.995</td><td>0.092</td></tr>
@@ -426,9 +424,12 @@
           <tr><td>SVM</td><td>95.2%</td><td>0.946</td><td>0.990</td><td>0.091</td></tr>
           <tr><td><b>Ensemble</b></td><td class="win">95.6%</td><td class="win">0.950</td><td class="win">0.996</td><td class="win">0.071</td></tr>
         </table>
-        <div class="side"><b>Significant:</b> ensemble vs. baseline (McNemar p = 0.001) and vs. XGBoost (p &lt; 0.001).<br><b>Not significant:</b> ensemble vs. SVM (p = 0.46).<br>Early Blight is the hardest class for every model.</div>
+        <div class="side"><b>Early Blight</b> is the hardest class for every model (ensemble F1 0.888). Stacking was no better than the plain average.</div>
       </div>
-      <figure><img src="../reports/figures/roc_curves.png" alt="ROC curves per class for Logistic Regression, SVM and the ensemble"><figcaption>ROC curves per class (one-vs-rest), zoomed in on the top-left corner. Macro AUC: Logistic Regression 0.995, SVM 0.990, ensemble 0.996. Early Blight is the lowest curve in every panel.</figcaption></figure>
+      <figure>
+        <img src="../reports/figures/roc_ensemble_only.png" alt="ROC curves per class for the ensemble">
+        <figcaption>Ensemble ROC curves per class (macro AUC = 0.996). Early Blight is the lowest curve.</figcaption>
+      </figure>
     </div>
     <div class="pagenum">12</div>
   </section>
@@ -436,7 +437,7 @@
   <!-- 13 BACKGROUND -->
   <section class="slide">
     <div class="presenter"><b>Hope</b></div>
-    <div class="kicker">Boundaries (1 of 2)</div>
+    <div class="kicker">Boundaries</div>
     <h2>Where our system breaks: background and domain shift</h2>
     <div class="body">
       <div class="text">
@@ -461,19 +462,7 @@
     <div class="pagenum">13</div>
   </section>
 
-  <!-- 14 HANDLING OOD -->
-  <section class="slide">
-    <div class="presenter"><b>Rodrigo</b></div>
-    <div class="kicker">Boundaries (2 of 2)</div>
-    <h2>How we handle out-of-distribution inputs</h2>
-    <p class="subtext">The safety checks are our response, presented as a check with measured, honest limits. Not a hero feature. Non-leaf photos are caught reliably (~95%), but the detectors flag unseen tomato diseases only rarely (0&ndash;9%). A real and openly stated limitation. Known gap: 33% of Target Spot and 27% of Spider Mite leaves are called Healthy with no warning.</p>
-    <div class="imgband tall">
-      <figure><img src="deck_figures/ood_outcomes.png" alt="OOD outcomes"><figcaption>Green = reliably caught, red = mostly slips through. The point is awareness of the boundary, not a claim to have solved it.</figcaption></figure>
-    </div>
-    <div class="pagenum">14</div>
-  </section>
-
-  <!-- 15 CONCLUSION -->
+  <!-- 14 CONCLUSION -->
   <section class="slide">
     <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Wrap-up</div>
@@ -513,13 +502,10 @@
         </div>
       </div>
     </div>
-    <div class="pagenum">15</div>
+    <div class="pagenum">14</div>
   </section>
 
-  <!-- 16 TEAM AND TASK SPLIT
-       Owners follow implementation_checklist.html (phases 0-11) plus the audit and ensemble phases
-       in implementation_journey.html. Deployment: the checklist says Rodrigo; the README and the
-       journey say Tamim. Settle this before presenting. -->
+  <!-- 15 TEAM AND TASK SPLIT -->
   <section class="slide">
     <div class="presenter"><b>All</b></div>
     <div class="kicker">Wrap-up</div>
@@ -539,10 +525,11 @@
       </div>
       <div class="card glass">
         <div class="who">Tamim</div>
-        <div class="role">Baseline and evaluation</div>
+        <div class="role">Baseline, evaluation, deployment</div>
         <ul>
           <li>Logistic Regression baseline: training, confusion matrix, 5-fold cross-validation</li>
-          <li>Model comparison: metrics table, confusion matrices, bias-variance analysis</li>
+          <li>Model comparison: metrics table, ROC and PR curves, bias-variance, error inspection</li>
+          <li>Deployment to Streamlit Community Cloud</li>
           <li>Conclusion and limitations</li>
         </ul>
       </div>
@@ -554,14 +541,13 @@
           <li>Audit and fixes: leak-free split, XGBoost, two-detector rebuild</li>
           <li>SVM and the soft-voting ensemble</li>
           <li>Isolation Forest anomaly detection and the domain-shift evaluation</li>
-          <li>Deployment</li>
         </ul>
       </div>
     </div>
-    <div class="pagenum">16</div>
+    <div class="pagenum">15</div>
   </section>
 
-  <!-- 17 THANK YOU (not counted towards the 15-slide limit) -->
+  <!-- 16 THANK YOU (not counted towards the 15-slide limit) -->
   <section class="slide title">
     <div class="tag">Thank you</div>
     <h1>Questions?</h1>
