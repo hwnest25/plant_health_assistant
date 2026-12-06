@@ -208,7 +208,7 @@ if source == "Upload a photo":
     if uploaded_file is not None:
         image = prepare_image(uploaded_file)
 else:
-    sample = st.selectbox("Sample leaf (the name is its true class)", list(SAMPLES))
+    sample = st.selectbox("Sample leaf (the name is its true class)", list(SAMPLES), key="sample_select")
     st.caption("All samples come from the held-out test set, so no model saw them during training.")
     image = prepare_image(os.path.join(APP_DIR, SAMPLES[sample]))
 
