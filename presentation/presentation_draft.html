@@ -24,7 +24,8 @@
     position: absolute; inset: 0;
     display: none; flex-direction: column;
     padding: 4.2% 5.2%;
-    background: #12151f; border: 1px solid #232838;
+    background: linear-gradient(135deg, #0d1117 0%, #0f1e2e 50%, #0d1a1a 100%);
+    border: 1px solid #232838;
     overflow: hidden;
   }
   .slide.active { display: flex; }
@@ -137,22 +138,45 @@
     padding-left: 0.9em; border-left: 3px solid #3eb489; }
   .topfig .row .side b { color: #4ad99b; }
 
-  /* conclusion panels (slide 16) */
-  .headline-stat { text-align: center; margin: 0.3em 0 0.9em; }
+  /* glassmorphism utility — applied to cards, tiles, flow boxes, callouts */
+  .glass {
+    background: rgba(255,255,255,0.055);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 14px;
+  }
+
+  /* override flat backgrounds on elements that now use glass */
+  .flow .box { background: rgba(255,255,255,0.055) !important; backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(62,180,137,0.35) !important; border-radius: 10px; }
+  .flow .box.final { background: rgba(62,180,137,0.12) !important; border-color: rgba(74,217,155,0.5) !important; }
+  .note-beyond { background: rgba(62,180,137,0.08); backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px); border-left: none; border: 1px solid rgba(62,180,137,0.25);
+    border-radius: 10px; }
+  .flowside .pt { border-left: 3px solid rgba(62,180,137,0.6); }
+  .topfig .row .side { border-left: 3px solid rgba(62,180,137,0.6); }
+  .takerow .pt { border-left: 3px solid rgba(62,180,137,0.6); }
+
+  /* conclusion layout */
+  .headline-stat { text-align: center; margin: 0.2em 0 0.7em; }
   .headline-stat .big { font-size: 2.3em; font-weight: 700; color: #4ad99b; line-height: 1; }
-  .headline-stat .lbl { font-size: 0.95em; color: #aeb6c6; margin-top: 0.3em; }
-  .panels { display: flex; gap: 2.5%; flex: 1; min-height: 0; margin-top: 0.4em; }
-  .panel { flex: 1; border-radius: 10px; padding: 1.1em 1.2em; background: #161b28;
-    border-top: 4px solid; display: flex; flex-direction: column; }
-  .panel.good { border-color: #3eb489; }
-  .panel.limit { border-color: #e67e22; }
-  .panel.next { border-color: #5b9bd5; }
-  .panel h3 { font-size: 1.1em; margin-bottom: 0.6em; }
-  .panel.good h3 { color: #4ad99b; }
-  .panel.limit h3 { color: #f0954e; }
-  .panel.next h3 { color: #7bb6e8; }
-  .panel ul { margin: 0 0 0 1.1em; }
-  .panel li { font-size: 0.92em; line-height: 1.45; margin-bottom: 0.6em; color: #d2d8e4; }
+  .headline-stat .lbl { font-size: 0.9em; color: #aeb6c6; margin-top: 0.3em; }
+  .concl-body { display: flex; gap: 3%; flex: 1; min-height: 0; align-items: stretch; margin-top: 0.5em; }
+  .concl-left { flex: 1.1; display: flex; flex-direction: column; gap: 0.8em; justify-content: center; }
+  .concl-left .big-stat { padding: 1.1em 1.4em; }
+  .concl-left .big-stat .s-num { font-size: 2.4em; font-weight: 700; color: #4ad99b; line-height: 1; }
+  .concl-left .big-stat .s-label { font-size: 0.83em; color: #aeb6c6; margin-top: 0.35em; }
+  .concl-left ul { margin: 0 0 0 1.1em; padding: 0; }
+  .concl-left li { font-size: 0.87em; color: #d2d8e4; line-height: 1.5; margin-bottom: 0.5em; }
+  .concl-right { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; align-content: center; }
+  .c-tile { padding: 1.1em 1.2em; display: flex; flex-direction: column; justify-content: center; }
+  .c-tile .ct-num { font-size: 1.45em; font-weight: 700; line-height: 1.15; margin-bottom: 0.2em; }
+  .c-tile .ct-label { font-size: 0.77em; color: #aeb6c6; line-height: 1.4; }
+  .c-tile-green  .ct-num { color: #4ad99b; }
+  .c-tile-blue   .ct-num { color: #7bb6e8; }
+  .c-tile-orange .ct-num { color: #f0954e; }
+  .c-tile-red    .ct-num { color: #f07070; }
 
   /* nav */
   .nav { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
@@ -184,9 +208,9 @@
     <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Opening</div>
     <h2>Problem and Motivation</h2>
-    <p class="subtext">Tomato crops suffer from fungal and bacterial diseases that are treatable if caught early, but most growers rely on visual inspection with no diagnostic tool. <b style="color:#4ad99b;">Our goal:</b> a web app that takes a photo of a leaf and says whether it is healthy or shows a specific disease &mdash; using features from a pretrained image model, <em>without</em> training a neural network from scratch.</p>
+    <p class="subtext">Tomato crops suffer from fungal and bacterial diseases that are treatable if caught early, but most growers rely on visual inspection with no diagnostic tool. <b style="color:#4ad99b;">Our goal:</b> a web app that takes a photo of a leaf and says whether it is healthy or shows a specific disease, using features from a pretrained image model, <em>without</em> training a neural network from scratch.</p>
     <div class="imgband tall">
-      <figure><img src="deck_figures/five_classes.png" alt="the five tomato leaf classes"><figcaption>The five classes we classify &mdash; one healthy, four diseases. Telling them apart by eye is exactly the task growers struggle with.</figcaption></figure>
+      <figure><img src="deck_figures/five_classes.png" alt="the five tomato leaf classes"><figcaption>The five classes we classify: one healthy, four diseases. Telling them apart by eye is exactly the task growers struggle with.</figcaption></figure>
     </div>
     <div class="pagenum">2</div>
   </section>
@@ -212,19 +236,19 @@
     <p class="subtext">A pipeline that turns an image classification problem into a tabular one.</p>
     <div class="flowwrap">
       <div class="flow">
-        <div class="box">Photo</div>
+        <div class="box glass">Photo</div>
         <div class="arrow">&darr;</div>
-        <div class="box">Resize to 224&times;224</div>
+        <div class="box glass">Resize to 224&times;224</div>
         <div class="arrow">&darr;</div>
-        <div class="box">MobileNetV2 (frozen)</div>
+        <div class="box glass">MobileNetV2 (frozen)</div>
         <div class="arrow">&darr;</div>
-        <div class="box">1280-d feature vector</div>
+        <div class="box glass">1280-d feature vector</div>
         <div class="arrow">&darr;</div>
-        <div class="box">Ensemble classifier</div>
+        <div class="box glass">Ensemble classifier</div>
         <div class="arrow">&darr;</div>
-        <div class="box">Two safety checks</div>
+        <div class="box glass">Two safety checks</div>
         <div class="arrow">&darr;</div>
-        <div class="box final">Diagnosis</div>
+        <div class="box final glass">Diagnosis</div>
       </div>
       <div class="flowside">
         <div class="pt"><b>No neural-network training.</b> MobileNetV2 is a fixed feature extractor.</div>
@@ -321,7 +345,7 @@
         <p class="lead">Add an SVM (a third, different kind of model), then average the probabilities of LR + XGBoost + SVM (soft voting).</p>
         <ul>
           <li>Different kinds (linear, trees, kernel) are wrong on <em>different</em> images, so averaging lets two outvote a confidently-wrong third.</li>
-          <li><b>Macro F1 0.950</b> &mdash; best of the project, significantly above the baseline (McNemar p = 0.001). Improves every class.</li>
+          <li><b>Macro F1 0.950</b>, best of the project, significantly above the baseline (McNemar p = 0.001). Improves every class.</li>
           <li>Stacking was no better than the plain average, so we kept the simpler one.</li>
         </ul>
         <div class="note-beyond">The SVM and ensemble go beyond the proposal (which only listed XGBoost as optional). The only model that genuinely beats the baseline.</div>
@@ -350,7 +374,7 @@
     <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Models</div>
     <h2>Why Two Detectors, Not One</h2>
-    <p class="subtext">The proposal used a single Isolation Forest on healthy leaves. We measured it flagging most <b style="color:#4ad99b;">correct</b> predictions as unreliable, so we rebuilt it into two detectors &mdash; a fix made after measuring the original.</p>
+    <p class="subtext">The proposal used a single Isolation Forest on healthy leaves. We measured it flagging most <b style="color:#4ad99b;">correct</b> predictions as unreliable, so we rebuilt it into two detectors. A fix made after measuring the original.</p>
     <div class="imgband tall">
       <figure><img src="deck_figures/safety_falsealarm.png" alt="false alarm before and after"><figcaption>The rebuild cut false alarms on correctly-classified diseased leaves from ~75% to ~4%, while catching ~95% of non-leaf photos.</figcaption></figure>
     </div>
@@ -375,10 +399,7 @@
         </table>
       </div>
       <div class="visual">
-        <div class="stack2">
-          <figure><img src="../reports/figures/confusion_matrices_comparison.png" alt="confusion matrices"><figcaption>Confusion matrices across models</figcaption></figure>
-          <figure><img src="../reports/figures/roc_curves.png" alt="ROC curves"><figcaption>ROC curves</figcaption></figure>
-        </div>
+        <figure><img src="../reports/figures/ensemble_confusion_matrix.png" alt="Ensemble confusion matrix" style="max-height:420px;width:auto;"><figcaption>Ensemble: confusion matrix on 1,442 held-out images</figcaption></figure>
       </div>
     </div>
     <div class="pagenum">13</div>
@@ -399,7 +420,7 @@
           <tr><td>Septoria</td><td class="stay">Septoria</td><td class="flip">Late Blight</td><td class="flip">Late Blight</td></tr>
         </table>
         <ul>
-          <li>4 of 5 leaves change class; several drift to <b>Late Blight</b>, the majority class &mdash; the catch-all for uncertain inputs.</li>
+          <li>4 of 5 leaves change class; several drift to <b>Late Blight</b>, the majority class, the catch-all for uncertain inputs.</li>
         </ul>
       </div>
       <div class="visual">
@@ -417,7 +438,7 @@
     <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Boundaries (2 of 2)</div>
     <h2>How we handle out-of-distribution inputs</h2>
-    <p class="subtext">The safety checks are our response, presented as a check with measured, honest limits &mdash; not a hero feature. Non-leaf photos are caught reliably (~95%), but the detectors flag unseen tomato diseases only rarely (0&ndash;9%) &mdash; a real and openly stated limitation.</p>
+    <p class="subtext">The safety checks are our response, presented as a check with measured, honest limits. Not a hero feature. Non-leaf photos are caught reliably (~95%), but the detectors flag unseen tomato diseases only rarely (0&ndash;9%). A real and openly stated limitation.</p>
     <div class="imgband tall">
       <figure><img src="deck_figures/ood_outcomes.png" alt="OOD outcomes"><figcaption>Green = reliably caught, red = mostly slips through. The point is awareness of the boundary, not a claim to have solved it.</figcaption></figure>
     </div>
@@ -433,30 +454,36 @@
       <div class="big">0.950 macro F1</div>
       <div class="lbl">ensemble beats the baseline significantly (McNemar p = 0.001) on a genuinely leak-free test set</div>
     </div>
-    <div class="panels">
-      <div class="panel good">
-        <h3>What worked</h3>
+    <div class="concl-body">
+      <div class="concl-left">
+        <div class="big-stat glass">
+          <div class="s-num">95.6%</div>
+          <div class="s-label">Ensemble accuracy: LR + XGBoost + SVM. Best single model was 95.2%.</div>
+        </div>
         <ul>
           <li>An audit that caught real data leakage, then eliminated it entirely.</li>
-          <li>An ensemble (LR + XGBoost + SVM) that genuinely beats the baseline.</li>
-          <li>A demonstrated understanding of the model's boundaries.</li>
+          <li>An ensemble that genuinely beats the baseline, statistically significant.</li>
+          <li>Two safety detectors that cut false alarms from 75% to 4%.</li>
+          <li>Lab photos only, no field validation. Early Blight remains the hardest class (F1 0.888).</li>
         </ul>
       </div>
-      <div class="panel limit">
-        <h3>Limitations</h3>
-        <ul>
-          <li>Lab photos only, no field validation.</li>
-          <li>Early Blight is the hardest class for every model.</li>
-          <li>Subtle unseen diseases slip past the detectors.</li>
-        </ul>
-      </div>
-      <div class="panel next">
-        <h3>What we would do next</h3>
-        <ul>
-          <li>Segment the leaf from its background so the model stops relying on it.</li>
-          <li>Train and validate on real field-condition photos.</li>
-          <li>Transparent reporting throughout &mdash; itself a strength.</li>
-        </ul>
+      <div class="concl-right">
+        <div class="c-tile c-tile-green glass">
+          <div class="ct-num">0.950</div>
+          <div class="ct-label">Ensemble macro F1, best overall</div>
+        </div>
+        <div class="c-tile c-tile-blue glass">
+          <div class="ct-num">75% → 4%</div>
+          <div class="ct-label">False alarms after detector rebuild</div>
+        </div>
+        <div class="c-tile c-tile-green glass">
+          <div class="ct-num">Leakage fixed</div>
+          <div class="ct-label">324 leaves / 814 repeat images separated</div>
+        </div>
+        <div class="c-tile c-tile-orange glass">
+          <div class="ct-num">Early Blight</div>
+          <div class="ct-label">Hardest class. F1 0.888, lab photos only.</div>
+        </div>
       </div>
     </div>
     <div class="pagenum">16</div>
