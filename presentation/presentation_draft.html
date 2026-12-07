@@ -136,25 +136,25 @@
     border-radius: 6px; border: 1px solid #232838; }
 
   /* inline flowchart */
-  .iflow { display: flex; flex-direction: column; align-items: center; gap: 0; width: 100%; }
-  .iflow .sec-label { font-size: 0.65em; color: #8ab4f8; font-style: italic; margin-bottom: 0.5em; letter-spacing: 0.03em; }
-  .iflow .sec-label.gold { color: #f0b050; margin-top: 0.6em; }
-  .iflow .fbox { width: 78%; padding: 0.55em 0.7em; border-radius: 8px; text-align: center;
+  .iflow { display: flex; flex-direction: column; align-items: center; gap: 0; width: 100%; height: 100%; justify-content: center; }
+  .iflow .sec-label { font-size: 0.65em; color: #8ab4f8; font-style: italic; margin-bottom: 0.6em; letter-spacing: 0.03em; }
+  .iflow .sec-label.gold { color: #f0b050; margin-top: 0.9em; }
+  .iflow .fbox { width: 78%; padding: 0.65em 0.7em; border-radius: 8px; text-align: center;
     font-size: 0.82em; font-weight: 600; line-height: 1.35; border: 2px solid; }
   .iflow .fbox.blue  { background: rgba(30,58,95,0.7);  border-color: #5090d0; color: #d0e4ff; }
   .iflow .fbox.green { background: rgba(15,42,26,0.7);  border-color: #3eb489; color: #4ad99b; }
   .iflow .fbox.gold  { background: rgba(42,32,0,0.7);   border-color: #d4a800; color: #ffd060; }
   .iflow .fbox.teal  { background: rgba(10,42,26,0.7);  border-color: #4ad99b; color: #4ad99b; }
-  .iflow .farrow { color: #4ad99b; font-size: 1.1em; line-height: 1; margin: 0.18em 0; }
+  .iflow .farrow { color: #4ad99b; font-size: 1.1em; line-height: 1; margin: 0.45em 0; }
   .iflow .farrow.gold { color: #d4a800; }
-  .iflow .flabel { font-size: 0.62em; color: #4ad99b; margin: -0.1em 0 0.05em 2.5em; align-self: flex-start; }
+  .iflow .flabel { font-size: 0.62em; color: #4ad99b; margin: -0.2em 0 0.1em 2.5em; align-self: flex-start; }
   .iflow .flabel.gold { color: #d4a800; font-style: italic; }
   .iflow .frow { display: flex; align-items: center; gap: 0.5em; width: 100%; justify-content: center; }
-  .iflow .frow .no-box { flex: 0 0 auto; padding: 0.4em 0.55em; border-radius: 7px;
+  .iflow .frow .no-box { flex: 0 0 auto; padding: 0.45em 0.6em; border-radius: 7px;
     font-size: 0.72em; line-height: 1.3; text-align: center; border: 1.5px solid; }
   .iflow .frow .no-box.red    { background: rgba(42,13,13,0.7); border-color: #e05050; color: #ff9898; }
   .iflow .frow .no-box.orange { background: rgba(30,16,0,0.7);  border-color: #e08000; color: #ffb060; }
-  .iflow .frow .no-label { font-size: 0.65em; color: #e05050; }
+  .iflow .frow .no-label { font-size: 0.65em; color: #e05050; white-space: nowrap; }
   .iflow .frow .no-label.orange { color: #e08000; }
   .iflow .frow .main-gate { flex: 1; }
 
