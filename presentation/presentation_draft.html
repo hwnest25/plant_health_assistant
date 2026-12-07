@@ -369,7 +369,7 @@
           <li>A linear model: the performance floor every other model must beat.</li>
           <li>Grouped 5-fold cross-validation on the training set only.</li>
           <li><b>Test accuracy 93.9%, macro F1 0.932.</b> Already strong, because MobileNet features are close to linearly separable.</li>
-          <li>Simplest model family (linear). Fits the training set perfectly because the features are close to linearly separable. Fast and tiny (0.03 MB).</li>
+          <li>Fast and tiny: prediction in 0.04 ms per image, model file 0.03 MB.</li>
         </ul>
       </div>
       <div class="visual">
@@ -384,10 +384,10 @@
     <div class="presenter"><b>Hope</b></div>
     <div class="kicker">Models</div>
     <h2>Tree Models: Random Forest and XGBoost</h2>
-    <p class="subtext">The proposal named Random Forest as the "improved model". Testing showed it underperforms, which is why we went further. Both were tuned with grouped cross-validation on the training set. For XGBoost, all 1,280 features beat SelectKBest (300) and PCA (100): CV macro F1 0.907 vs 0.887 and 0.889.</p>
+    <p class="subtext">The proposal named Random Forest as the "improved model". Testing showed it underperforms, which is why we went further. Both were tuned with grouped cross-validation on the training set.</p>
     <div class="imgband tall">
       <figure><img src="../reports/figures/rf_confusion_matrix.png" alt="Random Forest confusion matrix"><figcaption><b style="color:#4ad99b;">Random Forest</b> (bagging, Lab 4): tuned with GridSearchCV. Underperforms (macro F1 0.813) and overfits most: it finds only 83 of 200 Early Blight leaves.</figcaption></figure>
-      <figure><img src="../reports/figures/xgb_validation_curve.png" alt="XGB validation"><figcaption><b style="color:#4ad99b;">XGBoost</b> (boosting, Lab 4): 24-candidate RandomizedSearchCV, balanced class weights; the validation curve picks depth 2. A large step up (macro F1 0.929), ties the baseline, finds Early Blight far more often than the Random Forest (recall 0.86 vs 0.41).</figcaption></figure>
+      <figure><img src="../reports/figures/xgb_validation_curve.png" alt="XGB validation"><figcaption><b style="color:#4ad99b;">XGBoost</b> (boosting, Lab 4): 24-candidate RandomizedSearchCV, balanced class weights; the validation curve picks depth 2. All 1,280 features beat SelectKBest (300) and PCA (100): CV macro F1 0.907 vs 0.887 and 0.889. A large step up (macro F1 0.929), finds Early Blight far more often than the Random Forest (recall 0.86 vs 0.41).</figcaption></figure>
     </div>
     <div class="pagenum">9</div>
   </section>
@@ -405,7 +405,7 @@
           <li><b>Macro F1 0.950</b>, best of the project, significantly above the baseline (McNemar p = 0.001). Matches or improves every class.</li>
           <li>Stacking was no better than the plain average, so we kept the simpler one.</li>
         </ul>
-        <div class="note-beyond">The SVM and ensemble go beyond the proposal (which only listed XGBoost as optional). The SVM is the best single model. Over the SVM alone the ensemble's gain is not significant (McNemar p = 0.46), but it has the best Brier score (0.071 vs 0.091) and the best ROC-AUC (0.996 vs 0.990).</div>
+        <div class="note-beyond">The SVM and ensemble go beyond the proposal (which only listed XGBoost as optional). The SVM is the best single model; the ensemble's gain over it is not statistically significant, but it has the best Brier score and ROC-AUC across all models.</div>
       </div>
       <div class="visual">
         <img src="../reports/figures/ensemble_confusion_matrix.png" alt="ensemble confusion matrix">
