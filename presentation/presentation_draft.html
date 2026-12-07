@@ -257,6 +257,7 @@
 
   <!-- 2 PROBLEM -->
   <section class="slide">
+    <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Opening</div>
     <h2>Problem and Motivation</h2>
     <p class="subtext">Tomato crops suffer from fungal and fungus-like diseases that are treatable if caught early, but most growers rely on visual inspection with no diagnostic tool. <b style="color:#4ad99b;">Our goal:</b> a web app that takes a photo of a leaf and says whether it is healthy or shows a specific disease, using features from a pretrained image model, <em>without</em> training a neural network from scratch.</p>
@@ -268,6 +269,7 @@
 
   <!-- 3 DATASET -->
   <section class="slide">
+    <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Data and Pipeline</div>
     <h2>Dataset and Data Quality</h2>
     <p class="subtext">PlantVillage tomato subset &middot; 7,209 images across 5 classes &middot; all 256&times;256 RGB &middot; 14 exact duplicates dropped.</p>
@@ -280,6 +282,7 @@
 
   <!-- 4 APPROACH -->
   <section class="slide">
+    <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Data and Pipeline</div>
     <h2>Our Approach</h2>
     <p class="subtext">A pipeline that turns an image classification problem into a tabular one.</p>
@@ -310,6 +313,7 @@
 
   <!-- 5 FEATURE EXTRACTION -->
   <section class="slide">
+    <div class="presenter"><b>Hope</b></div>
     <div class="kicker">Data and Pipeline</div>
     <h2>Feature Extraction (Transfer Learning)</h2>
     <p class="subtext">MobileNetV2 was trained on ImageNet (1.2M images). It already knows edges, textures, shapes and colour. We keep those layers frozen and reuse that knowledge instead of learning it again.</p>
@@ -326,6 +330,7 @@
 
   <!-- 6 LEAK-FREE SPLIT -->
   <section class="slide">
+    <div class="presenter"><b>Hope</b></div>
     <div class="kicker">Data and Pipeline</div>
     <h2>The Leak-Free Split (our audit story)</h2>
     <p class="subtext">PlantVillage photographs the same leaf several times. If two photos of one leaf land on opposite sides of the split, the model is tested on something it has effectively already seen. That is <b style="color:#4ad99b;">data leakage</b>, and it inflates every score.</p>
@@ -342,6 +347,7 @@
 
   <!-- 7 EDA -->
   <section class="slide">
+    <div class="presenter"><b>Hope</b></div>
     <div class="kicker">Exploratory Analysis</div>
     <h2>Exploratory Analysis and Separability</h2>
     <p class="subtext">The paradox: by plain distance the classes overlap (silhouette ~0.06, only Healthy clearly apart), yet the best models reach 94&ndash;96% accuracy. A classifier learns <em>which feature directions matter</em> from the labels; an unsupervised distance does not. k-means without labels never recovers the five classes (ARI &le; 0.31).</p>
@@ -354,6 +360,7 @@
 
   <!-- 8 LOGISTIC REGRESSION -->
   <section class="slide">
+    <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Models</div>
     <h2>Baseline: Logistic Regression</h2>
     <div class="body">
@@ -374,6 +381,7 @@
 
   <!-- 9 TREE MODELS -->
   <section class="slide">
+    <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Models</div>
     <h2>Tree Models: Random Forest and XGBoost</h2>
     <p class="subtext">The proposal named Random Forest as the "improved model". Testing showed it underperforms, which is why we went further. Both were tuned with grouped cross-validation on the training set.</p>
@@ -386,6 +394,7 @@
 
   <!-- 10 ENSEMBLE -->
   <section class="slide">
+    <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Models</div>
     <h2>The Ensemble (final model)</h2>
     <div class="body">
@@ -407,6 +416,7 @@
 
   <!-- 11 MODEL COMPARISON -->
   <section class="slide">
+    <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Evaluation and Results</div>
     <h2>Model Comparison</h2>
     <p class="subtext">All five models on the same held-out test set (1,442 images). Ensemble vs. baseline: McNemar p = 0.001. Ensemble vs. SVM: p = 0.46 (not significant).</p>
@@ -432,6 +442,7 @@
 
   <!-- 12 BACKGROUND -->
   <section class="slide">
+    <div class="presenter"><b>Hope</b></div>
     <div class="kicker">Boundaries</div>
     <h2>Where our system breaks: background and domain shift</h2>
     <div class="body">
@@ -459,6 +470,7 @@
 
   <!-- 13 CONCLUSION -->
   <section class="slide">
+    <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Wrap-up</div>
     <h2>Conclusion and Limitations</h2>
     <div class="headline-stat">
@@ -501,6 +513,7 @@
 
   <!-- 14 TEAM AND TASK SPLIT -->
   <section class="slide">
+    <div class="presenter"><b>All</b></div>
     <div class="kicker">Wrap-up</div>
     <h2>Team and Task Split</h2>
     <p class="subtext">Who built what. Each phase was developed on its owner's branch and merged through a pull request.</p>
