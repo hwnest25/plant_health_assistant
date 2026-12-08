@@ -328,24 +328,7 @@
     <div class="pagenum">5</div>
   </section>
 
-  <!-- 6 LEAK-FREE SPLIT -->
-  <section class="slide">
-    <div class="presenter"><b>Hope</b></div>
-    <div class="kicker">Data and Pipeline</div>
-    <h2>The Leak-Free Split (our audit story)</h2>
-    <p class="subtext">PlantVillage photographs the same leaf several times. If two photos of one leaf land on opposite sides of the split, the model is tested on something it has effectively already seen. That is <b style="color:#4ad99b;">data leakage</b>, and it inflates every score.</p>
-    <div class="diagstack">
-      <div class="diag-main"><img class="framed" src="deck_figures/leak_split_diagram_v2.png" alt="leaky vs grouped split: the repeated leaf is ringed and pointed to in both the training and the test set"></div>
-      <div class="takerow three">
-        <div class="pt"><b>First audit.</b> The split called a grouped splitter, but the leaf key was unique per image, so nothing was grouped.</div>
-        <div class="pt"><b>Second pass.</b> One Late Blight series photographed the same leaf on several days, so 37 test images still had a sibling in training.</div>
-        <div class="pt"><b>Now.</b> <code>StratifiedGroupKFold</code> on a corrected leaf ID keeps all 324 multi-photo leaves (814 images) on one side. Every model was re-run.</div>
-      </div>
-    </div>
-    <div class="pagenum">6</div>
-  </section>
-
-  <!-- 7 EDA -->
+  <!-- 6 EDA -->
   <section class="slide">
     <div class="presenter"><b>Hope</b></div>
     <div class="kicker">Exploratory Analysis</div>
@@ -355,10 +338,10 @@
       <figure><img src="../reports/figures/tsne_feature_space.png" alt="t-SNE"><figcaption>t-SNE of the 1,280-d features: classes partly overlap.</figcaption></figure>
       <figure><img src="../reports/figures/silhouette_by_class.png" alt="silhouette"><figcaption>Silhouette by class (mean 0.059): only Healthy stands clearly apart.</figcaption></figure>
     </div>
-    <div class="pagenum">7</div>
+    <div class="pagenum">6</div>
   </section>
 
-  <!-- 8 LOGISTIC REGRESSION -->
+  <!-- 7 LOGISTIC REGRESSION -->
   <section class="slide">
     <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Models</div>
@@ -376,10 +359,10 @@
         <img src="../reports/figures/lr_confusion_matrix.png" alt="LR confusion matrix">
       </div>
     </div>
-    <div class="pagenum">8</div>
+    <div class="pagenum">7</div>
   </section>
 
-  <!-- 9 TREE MODELS -->
+  <!-- 8 TREE MODELS -->
   <section class="slide">
     <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Models</div>
@@ -389,10 +372,10 @@
       <figure><img src="../reports/figures/rf_confusion_matrix.png" alt="Random Forest confusion matrix"><figcaption><b style="color:#4ad99b;">Random Forest</b> (bagging, Lab 4): tuned with GridSearchCV. Underperforms (macro F1 0.813) and overfits most: it finds only 83 of 200 Early Blight leaves.</figcaption></figure>
       <figure><img src="../reports/figures/xgb_validation_curve.png" alt="XGB validation"><figcaption><b style="color:#4ad99b;">XGBoost</b> (boosting, Lab 4): 24-candidate RandomizedSearchCV, balanced class weights; the validation curve picks depth 2. All 1,280 features beat SelectKBest (300) and PCA (100): CV macro F1 0.907 vs 0.887 and 0.889. A large step up (macro F1 0.929), finds Early Blight far more often than the Random Forest (recall 0.86 vs 0.41).</figcaption></figure>
     </div>
-    <div class="pagenum">9</div>
+    <div class="pagenum">8</div>
   </section>
 
-  <!-- 10 ENSEMBLE -->
+  <!-- 9 ENSEMBLE -->
   <section class="slide">
     <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Models</div>
@@ -411,10 +394,10 @@
         <img src="../reports/figures/ensemble_confusion_matrix.png" alt="ensemble confusion matrix">
       </div>
     </div>
-    <div class="pagenum">10</div>
+    <div class="pagenum">9</div>
   </section>
 
-  <!-- 11 MODEL COMPARISON -->
+  <!-- 10 MODEL COMPARISON -->
   <section class="slide">
     <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Evaluation and Results</div>
@@ -437,14 +420,31 @@
         <figcaption>Ensemble ROC curves per class (macro AUC = 0.996). Early Blight is the lowest curve.</figcaption>
       </figure>
     </div>
+    <div class="pagenum">10</div>
+  </section>
+
+  <!-- 11 HOW WE FOUND AND FIXED DATA LEAKAGE -->
+  <section class="slide">
+    <div class="presenter"><b>Hope</b></div>
+    <div class="kicker">Process Challenges</div>
+    <h2>How We Found and Fixed Data Leakage</h2>
+    <p class="subtext">PlantVillage photographs the same leaf several times. If two photos of one leaf land on opposite sides of the split, the model is tested on something it has effectively already seen.</p>
+    <div class="diagstack">
+      <div class="diag-main"><img class="framed" src="deck_figures/leak_split_diagram_v2.png" alt="leaky vs grouped split: the repeated leaf is ringed and pointed to in both the training and the test set"></div>
+      <div class="takerow three">
+        <div class="pt"><b>First audit.</b> The split called a grouped splitter, but the leaf key was unique per image, so nothing was grouped.</div>
+        <div class="pt"><b>Second pass.</b> One Late Blight series photographed the same leaf on several days, so 37 test images still had a sibling in training.</div>
+        <div class="pt"><b>Now.</b> <code>StratifiedGroupKFold</code> on a corrected leaf ID keeps all 324 multi-photo leaves (814 images) on one side. Every model was re-run.</div>
+      </div>
+    </div>
     <div class="pagenum">11</div>
   </section>
 
-  <!-- 12 BACKGROUND -->
+  <!-- 12 LIMITATIONS AND BOUNDARIES -->
   <section class="slide">
     <div class="presenter"><b>Hope</b></div>
-    <div class="kicker">Boundaries</div>
-    <h2>Where our system breaks: background and domain shift</h2>
+    <div class="kicker">Challenges and Limitations</div>
+    <h2>Limitations and Boundaries</h2>
     <div class="body">
       <div class="text">
         <p class="lead">Nearly every leaf sits on a grey background, so the model partly learned the <em>background</em>, not only the leaf. Change only the background and the prediction flips.</p>
@@ -468,11 +468,11 @@
     <div class="pagenum">12</div>
   </section>
 
-  <!-- 13 CONCLUSION -->
+  <!-- 13 CONCLUSIONS -->
   <section class="slide">
     <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Wrap-up</div>
-    <h2>Conclusion and Limitations</h2>
+    <h2>Conclusions</h2>
     <div class="headline-stat">
       <div class="big">0.950 macro F1</div>
       <div class="lbl">ensemble of LR + XGBoost + SVM, significantly above the baseline (McNemar p = 0.001) on the leak-free test set</div>
