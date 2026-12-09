@@ -362,20 +362,51 @@
     <div class="pagenum">7</div>
   </section>
 
-  <!-- 8 TREE MODELS -->
+  <!-- 8 RANDOM FOREST -->
   <section class="slide">
     <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Models</div>
-    <h2>Tree Models: Random Forest and XGBoost</h2>
-    <p class="subtext">The proposal named Random Forest as the "improved model". Testing showed it underperforms, which is why we went further. Both were tuned with grouped cross-validation on the training set.</p>
-    <div class="imgband tall">
-      <figure><img src="../reports/figures/rf_confusion_matrix.png" alt="Random Forest confusion matrix"><figcaption><b style="color:#4ad99b;">Random Forest</b> (bagging, Lab 4): tuned with GridSearchCV. Underperforms (macro F1 0.813) and overfits most: it finds only 83 of 200 Early Blight leaves.</figcaption></figure>
-      <figure><img src="../reports/figures/xgb_validation_curve.png" alt="XGB validation"><figcaption><b style="color:#4ad99b;">XGBoost</b> (boosting, Lab 4): 24-candidate RandomizedSearchCV, balanced class weights; the validation curve picks depth 2. All 1,280 features beat SelectKBest (300) and PCA (100): CV macro F1 0.907 vs 0.887 and 0.889. A large step up (macro F1 0.929), finds Early Blight far more often than the Random Forest (recall 0.86 vs 0.41).</figcaption></figure>
+    <h2>Random Forest</h2>
+    <p class="subtext">The proposal named Random Forest as the "improved model". Testing showed it underperforms, which is why we went further.</p>
+    <div class="body">
+      <div class="text">
+        <ul>
+          <li>Bagging ensemble of decision trees (Lab 4), tuned with GridSearchCV.</li>
+          <li><b>Macro F1 0.813</b> — the weakest model in the project.</li>
+          <li>Overfits most: finds only 83 of 200 Early Blight leaves on the test set (recall 0.41).</li>
+          <li>Adding it to the ensemble does not help; it was dropped from the final vote.</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <img src="../reports/figures/rf_confusion_matrix.png" alt="Random Forest confusion matrix">
+      </div>
     </div>
     <div class="pagenum">8</div>
   </section>
 
-  <!-- 9 ENSEMBLE -->
+  <!-- 9 XGBOOST -->
+  <section class="slide">
+    <div class="presenter"><b>Tamim</b></div>
+    <div class="kicker">Models</div>
+    <h2>XGBoost</h2>
+    <p class="subtext">Gradient boosting with balanced class weights. A large step up from the Random Forest — and the motivation to build an ensemble.</p>
+    <div class="body">
+      <div class="text">
+        <ul>
+          <li>24-candidate RandomizedSearchCV; validation curve picks depth 2.</li>
+          <li>All 1,280 features beat SelectKBest (300) and PCA (100): CV macro F1 0.907 vs 0.887 and 0.889.</li>
+          <li><b>Macro F1 0.929</b> — ties the baseline. Finds Early Blight far more often than the Random Forest (recall 0.86 vs 0.41).</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <img src="../reports/figures/xgb_validation_curve.png" alt="XGBoost validation curve">
+      </div>
+    </div>
+    <div class="pagenum">9</div>
+  </section>
+
+  <!-- 10 ENSEMBLE -->
+
   <section class="slide">
     <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Models</div>
@@ -394,10 +425,10 @@
         <img src="../reports/figures/ensemble_confusion_matrix.png" alt="ensemble confusion matrix">
       </div>
     </div>
-    <div class="pagenum">9</div>
+    <div class="pagenum">10</div>
   </section>
 
-  <!-- 10 MODEL COMPARISON -->
+  <!-- 11 MODEL COMPARISON -->
   <section class="slide">
     <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Evaluation and Results</div>
@@ -420,10 +451,10 @@
         <figcaption>Ensemble ROC curves per class (macro AUC = 0.996). Early Blight is the lowest curve.</figcaption>
       </figure>
     </div>
-    <div class="pagenum">10</div>
+    <div class="pagenum">11</div>
   </section>
 
-  <!-- 11 HOW WE FOUND AND FIXED DATA LEAKAGE -->
+  <!-- 12 HOW WE FOUND AND FIXED DATA LEAKAGE -->
   <section class="slide">
     <div class="presenter"><b>Hope</b></div>
     <div class="kicker">Process Challenges</div>
@@ -437,10 +468,10 @@
         <div class="pt"><b>Now.</b> <code>StratifiedGroupKFold</code> on a corrected leaf ID keeps all 324 multi-photo leaves (814 images) on one side. Every model was re-run.</div>
       </div>
     </div>
-    <div class="pagenum">11</div>
+    <div class="pagenum">12</div>
   </section>
 
-  <!-- 12 LIMITATIONS AND BOUNDARIES -->
+  <!-- 13 LIMITATIONS AND BOUNDARIES -->
   <section class="slide">
     <div class="presenter"><b>Hope</b></div>
     <div class="kicker">Challenges and Limitations</div>
@@ -465,10 +496,10 @@
         </div>
       </div>
     </div>
-    <div class="pagenum">12</div>
+    <div class="pagenum">13</div>
   </section>
 
-  <!-- 13 CONCLUSIONS -->
+  <!-- 14 CONCLUSIONS -->
   <section class="slide">
     <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Wrap-up</div>
@@ -508,10 +539,10 @@
         </div>
       </div>
     </div>
-    <div class="pagenum">13</div>
+    <div class="pagenum">14</div>
   </section>
 
-  <!-- 14 TEAM AND TASK SPLIT -->
+  <!-- 15 TEAM AND TASK SPLIT -->
   <section class="slide">
     <div class="presenter"><b>All</b></div>
     <div class="kicker">Wrap-up</div>
@@ -550,10 +581,10 @@
         </ul>
       </div>
     </div>
-    <div class="pagenum">14</div>
+    <div class="pagenum">15</div>
   </section>
 
-  <!-- 15 THANK YOU (not counted towards the 15-slide limit) -->
+  <!-- 16 THANK YOU (not counted towards the 15-slide limit) -->
   <section class="slide title">
     <div class="tag">Thank you</div>
     <h1>Questions?</h1>
