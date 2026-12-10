@@ -179,20 +179,18 @@
   .takerow .pt { border-left: 3px solid rgba(62,180,137,0.6); }
 
   /* conclusion layout */
-  .headline-stat { text-align: center; margin: 0.2em 0 0.7em; }
-  .headline-stat .big { font-size: 2.3em; font-weight: 700; color: #4ad99b; line-height: 1; }
-  .headline-stat .lbl { font-size: 0.9em; color: #aeb6c6; margin-top: 0.3em; }
-  .concl-body { display: flex; gap: 3%; flex: 1; min-height: 0; align-items: stretch; margin-top: 0.5em; }
-  .concl-left { flex: 1.1; display: flex; flex-direction: column; gap: 0.8em; justify-content: center; }
-  .concl-left .big-stat { padding: 1.1em 1.4em; }
-  .concl-left .big-stat .s-num { font-size: 2.4em; font-weight: 700; color: #4ad99b; line-height: 1; }
-  .concl-left .big-stat .s-label { font-size: 0.83em; color: #aeb6c6; margin-top: 0.35em; }
-  .concl-left ul { margin: 0 0 0 1.1em; padding: 0; }
-  .concl-left li { font-size: 0.87em; color: #d2d8e4; line-height: 1.5; margin-bottom: 0.5em; }
-  .concl-right { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; align-content: center; }
-  .c-tile { padding: 1.1em 1.2em; display: flex; flex-direction: column; justify-content: center; }
-  .c-tile .ct-num { font-size: 1.45em; font-weight: 700; line-height: 1.15; margin-bottom: 0.2em; }
-  .c-tile .ct-label { font-size: 0.77em; color: #aeb6c6; line-height: 1.4; }
+  .concl-wrap { display: flex; gap: 3%; flex: 1; min-height: 0; align-items: stretch; }
+  .concl-left { flex: 1.05; display: flex; flex-direction: column; justify-content: space-between; }
+  .concl-hero { }
+  .concl-hero .hero-num { font-size: 3.6em; font-weight: 700; color: #4ad99b; line-height: 1; }
+  .concl-hero .hero-label { font-size: 0.95em; color: #aeb6c6; margin-top: 0.3em; line-height: 1.45; }
+  .concl-limits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75em; }
+  .concl-limits li { font-size: 0.92em; color: #d2d8e4; line-height: 1.5; padding-left: 1em; position: relative; }
+  .concl-limits li::before { content: "—"; position: absolute; left: 0; color: #3eb489; font-weight: 700; }
+  .concl-right { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 0.8em; }
+  .c-tile { padding: 1.2em 1.4em; display: flex; flex-direction: column; justify-content: center; }
+  .c-tile .ct-num { font-size: 1.9em; font-weight: 700; line-height: 1.1; margin-bottom: 0.25em; }
+  .c-tile .ct-label { font-size: 0.82em; color: #aeb6c6; line-height: 1.45; }
   .c-tile-green  .ct-num { color: #4ad99b; }
   .c-tile-blue   .ct-num { color: #7bb6e8; }
   .c-tile-orange .ct-num { color: #f0954e; }
@@ -221,10 +219,23 @@
   /* team cards (slide 16) */
   .team { display: flex; gap: 2.5%; min-height: 0; align-items: stretch; margin: 2em 0 auto; }
   .team .card { flex: 1; padding: 1.5em 1.6em 1.2em; display: flex; flex-direction: column; }
-  .team .card .who { font-size: 1.45em; font-weight: 700; color: #4ad99b; line-height: 1.15; }
-  .team .card .role { font-size: 0.77em; color: #aeb6c6; line-height: 1.4; margin: 0.3em 0 1em; }
+  .team .card .who { font-size: 1.45em; font-weight: 700; line-height: 1.15; }
+  .team .card.hope { border-top: 3px solid #4ad99b; }
+  .team .card.hope .who { color: #4ad99b; }
+  .team .card.tamim { border-top: 3px solid #5b9cf6; }
+  .team .card.tamim .who { color: #5b9cf6; }
+  .team .card.rodrigo { border-top: 3px solid #f0954e; }
+  .team .card.rodrigo .who { color: #f0954e; }
+  .team .card .role { font-size: 0.77em; color: #aeb6c6; line-height: 1.4; margin: 0.3em 0 0.5em; }
+  .team .card .adv { font-size: 0.77em; color: #8a93a6; margin-bottom: 0.9em; }
+  .team .card .adv b { color: #cdd3e0; }
   .team .card ul { margin: 0 0 0 1.1em; padding: 0; }
-  .team .card li { font-size: 0.95em; color: #d2d8e4; line-height: 1.5; margin-bottom: 0.6em; }
+  .team .card li { font-size: 0.95em; color: #d2d8e4; line-height: 1.5; margin-bottom: 0.6em; list-style: none; margin-left: -1.1em; padding-left: 1.1em; }
+  .tag-data     { display: inline-block; font-size: 0.72em; font-weight: 700; padding: 1px 7px; border-radius: 3px; margin-right: 5px; vertical-align: middle; background: rgba(91,156,246,0.18); color: #7eb8f7; border: 1px solid rgba(91,156,246,0.35); }
+  .tag-model    { display: inline-block; font-size: 0.72em; font-weight: 700; padding: 1px 7px; border-radius: 3px; margin-right: 5px; vertical-align: middle; background: rgba(74,217,155,0.15); color: #4ad99b; border: 1px solid rgba(74,217,155,0.35); }
+  .tag-eval     { display: inline-block; font-size: 0.72em; font-weight: 700; padding: 1px 7px; border-radius: 3px; margin-right: 5px; vertical-align: middle; background: rgba(240,149,78,0.15); color: #f0954e; border: 1px solid rgba(240,149,78,0.35); }
+  .tag-app      { display: inline-block; font-size: 0.72em; font-weight: 700; padding: 1px 7px; border-radius: 3px; margin-right: 5px; vertical-align: middle; background: rgba(180,120,240,0.15); color: #c47ef0; border: 1px solid rgba(180,120,240,0.35); }
+  .tag-docs     { display: inline-block; font-size: 0.72em; font-weight: 700; padding: 1px 7px; border-radius: 3px; margin-right: 5px; vertical-align: middle; background: rgba(160,170,190,0.15); color: #9ea8bc; border: 1px solid rgba(160,170,190,0.3); }
 
   /* closing slide */
   .meta a { color: #4ad99b; text-decoration: none; }
@@ -364,7 +375,7 @@
 
   <!-- 8 RANDOM FOREST -->
   <section class="slide">
-    <div class="presenter"><b>Tamim</b></div>
+    <div class="presenter"><b>Hope</b></div>
     <div class="kicker">Models</div>
     <h2>Random Forest</h2>
     <p class="subtext">The proposal named Random Forest as the "improved model". Testing showed it underperforms, which is why we went further.</p>
@@ -386,7 +397,7 @@
 
   <!-- 9 XGBOOST -->
   <section class="slide">
-    <div class="presenter"><b>Tamim</b></div>
+    <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Models</div>
     <h2>XGBoost</h2>
     <p class="subtext">Gradient boosting with balanced class weights. A large step up from the Random Forest — and the motivation to build an ensemble.</p>
@@ -430,7 +441,7 @@
 
   <!-- 11 MODEL COMPARISON -->
   <section class="slide">
-    <div class="presenter"><b>Rodrigo</b></div>
+    <div class="presenter"><b>Tamim</b></div>
     <div class="kicker">Evaluation and Results</div>
     <h2>Model Comparison</h2>
     <p class="subtext">All five models on the same held-out test set (1,442 images). Ensemble vs. baseline: McNemar p = 0.001. Ensemble vs. SVM: p = 0.46 (not significant).</p>
@@ -473,7 +484,7 @@
 
   <!-- 13 LIMITATIONS AND BOUNDARIES -->
   <section class="slide">
-    <div class="presenter"><b>Hope</b></div>
+    <div class="presenter"><b>Rodrigo</b></div>
     <div class="kicker">Challenges and Limitations</div>
     <h2>Limitations and Boundaries</h2>
     <div class="body">
@@ -501,41 +512,37 @@
 
   <!-- 14 CONCLUSIONS -->
   <section class="slide">
-    <div class="presenter"><b>Tamim</b></div>
+    <div class="presenter"><b>Hope</b></div>
     <div class="kicker">Wrap-up</div>
     <h2>Conclusions</h2>
-    <div class="headline-stat">
-      <div class="big">0.950 macro F1</div>
-      <div class="lbl">ensemble of LR + XGBoost + SVM, significantly above the baseline (McNemar p = 0.001) on the leak-free test set</div>
-    </div>
-    <div class="concl-body">
+    <div class="concl-wrap">
       <div class="concl-left">
-        <div class="big-stat glass">
-          <div class="s-num">95.6%</div>
-          <div class="s-label">Ensemble accuracy. The best single model, the SVM, reaches 95.2%; that gap is not statistically significant.</div>
+        <div class="concl-hero">
+          <div class="hero-num">0.950 macro F1</div>
+          <div class="hero-label">ensemble of LR + XGBoost + SVM<br>significantly above the baseline (McNemar p&nbsp;=&nbsp;0.001) on the leak-free test set</div>
         </div>
-        <ul>
-          <li><b>Lab photos only.</b> No field validation, and changing only the background can flip the prediction.</li>
-          <li><b>Unseen diseases slip through.</b> 33% of Target Spot and 27% of Spider Mite leaves pass as Healthy with no warning.</li>
+        <ul class="concl-limits">
+          <li><b>Lab photos only.</b> No field validation; changing only the background can flip the prediction.</li>
+          <li><b>Unseen diseases slip through.</b> 33% of Target Spot and 27% of Spider Mite pass as Healthy with no warning.</li>
           <li><b>Next steps.</b> Test on field photos; train on all ten PlantVillage tomato classes or fine-tune the feature extractor.</li>
         </ul>
       </div>
       <div class="concl-right">
         <div class="c-tile c-tile-green glass">
-          <div class="ct-num">Leak-free split</div>
-          <div class="ct-label">Two audit passes. 324 multi-photo leaves (814 images) kept on one side; no known leak remains.</div>
+          <div class="ct-num">95.6%</div>
+          <div class="ct-label">Ensemble accuracy. SVM reaches 95.2% — gap not statistically significant.</div>
         </div>
         <div class="c-tile c-tile-blue glass">
-          <div class="ct-num">72% → 2%</div>
-          <div class="ct-label">Known-disease leaves wrongly warned, before and after the detector rebuild</div>
+          <div class="ct-num">72% &rarr; 2%</div>
+          <div class="ct-label">Known-disease leaves wrongly warned, before and after the safety-check rebuild.</div>
         </div>
         <div class="c-tile c-tile-green glass">
           <div class="ct-num">95.5%</div>
-          <div class="ct-label">Non-leaf photos caught, at 1.5% false alarms on tomato leaves</div>
+          <div class="ct-label">Non-leaf photos caught at 1.5% false alarms on tomato leaves.</div>
         </div>
         <div class="c-tile c-tile-orange glass">
           <div class="ct-num">Early Blight</div>
-          <div class="ct-label">Hardest class for every model: F1 0.888 with the ensemble</div>
+          <div class="ct-label">Hardest class for every model: F1 0.888 with the ensemble.</div>
         </div>
       </div>
     </div>
@@ -549,35 +556,40 @@
     <h2>Team and Task Split</h2>
     <p class="subtext">Who built what. Each phase was developed on its owner's branch and merged through a pull request.</p>
     <div class="team">
-      <div class="card glass">
+      <div class="card glass hope">
         <div class="who">Hope</div>
         <div class="role">Data pipeline, Random Forest, app</div>
+        <div class="adv"><b>Advanced model:</b> Random Forest</div>
         <ul>
-          <li>Repository setup, EDA and data quality checks</li>
-          <li>MobileNetV2 feature extraction and the first train/test split</li>
-          <li>Random Forest: grid search, confusion matrix, feature importance</li>
-          <li>Streamlit app</li>
-          <li>Final notebook cleanup and the presentation deck</li>
+          <li><span class="tag-data">Data</span>EDA, data quality checks, and MobileNetV2 feature extraction</li>
+          <li><span class="tag-model">Modelling</span>Random Forest: grid search and confusion matrix</li>
+          <li><span class="tag-eval">Evaluation</span>Random Forest diagnostics and the model comparison tab</li>
+          <li><span class="tag-app">App</span>Implement Streamlit app</li>
+          <li><span class="tag-docs">Docs</span>Final notebook cleanup and the presentation deck</li>
         </ul>
       </div>
-      <div class="card glass">
+      <div class="card glass tamim">
         <div class="who">Tamim</div>
         <div class="role">Baseline, evaluation, deployment</div>
+        <div class="adv"><b>Advanced model:</b> Logistic Regression</div>
         <ul>
-          <li>Logistic Regression baseline: training, confusion matrix, 5-fold cross-validation</li>
-          <li>Model comparison: metrics table, ROC curves, PR curves, calibration, bias-variance, error inspection</li>
-          <li>Conclusion and limitations</li>
-          <li>Deployment to Streamlit Community Cloud</li>
+          <li><span class="tag-data">Data</span>Data leakage audit and corrected train/test split</li>
+          <li><span class="tag-model">Modelling</span>Logistic Regression baseline: training, confusion matrix, 5-fold cross-validation</li>
+          <li><span class="tag-eval">Evaluation</span>Model comparison: metrics table, ROC curves, PR curves, calibration, bias-variance, error inspection</li>
+          <li><span class="tag-docs">Docs</span>Conclusion and limitations</li>
+          <li><span class="tag-app">App</span>Deployment to Streamlit Community Cloud</li>
         </ul>
       </div>
-      <div class="card glass">
+      <div class="card glass rodrigo">
         <div class="who">Rodrigo</div>
-        <div class="role">Visualisation, audit, final model, safety checks</div>
+        <div class="role">Visualisation, final model, safety checks</div>
+        <div class="adv"><b>Advanced model:</b> SVM and ensemble</div>
         <ul>
-          <li>Feature-space visualisation: t-SNE, pixel intensities, class distances, silhouette</li>
-          <li>Audit and fixes: leak-free split, XGBoost, two-detector rebuild</li>
-          <li>SVM and the soft-voting ensemble</li>
-          <li>Isolation Forest anomaly detection and the domain-shift evaluation</li>
+          <li><span class="tag-data">Data</span>Feature-space visualisation (t-SNE, silhouette, class distances), leakage audit, XGBoost fixes</li>
+          <li><span class="tag-model">Modelling</span>SVM and the soft-voting ensemble</li>
+          <li><span class="tag-eval">Evaluation</span>Isolation Forest anomaly detection and domain-shift evaluation</li>
+          <li><span class="tag-app">App</span>Testing and QA</li>
+          <li><span class="tag-docs">Docs</span>Limitations write-up</li>
         </ul>
       </div>
     </div>
