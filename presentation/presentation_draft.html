@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plant Health Assistant: Presentation (draft)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', sans-serif; background: #06070b; color: #e8eaf0;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+
+  /* 16:9 stage that scales to the viewport */
+  .stage {
+    position: relative;
+    width: 100vw; height: 56.25vw;      /* 16:9 */
+    max-height: 100vh; max-width: 177.78vh;
+    /* text scales with the stage instead of staying at 16px: 16px on a 1440px-wide stage */
+    font-size: min(1.111vw, 1.975vh);
+  }
+
+  .slide {
+    position: absolute; inset: 0;
+    display: none; flex-direction: column;
+    padding: 4.2% 5.2%;
+    background: linear-gradient(135deg, #0d1117 0%, #0f1e2e 50%, #0d1a1a 100%);
+    border: 1px solid #232838;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+  .slide.title { background: linear-gradient(135deg, #1a1a2e 0%, #1a3a3a 60%, #0f3460 100%); justify-content: center; }
+
+  .tag { display: inline-block; background: #3eb489; color: white; font-size: 0.75em;
+    font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    padding: 0.3em 1em; border-radius: 2px; margin-bottom: 1.4em; align-self: flex-start; }
+  h1 { font-size: 2.6em; font-weight: 700; line-height: 1.15; margin-bottom: 0.3em; }
+  h2 { font-size: 1.7em; font-weight: 700; color: #4ad99b; margin-bottom: 0.1em; }
+  .kicker { font-size: 0.72em; text-transform: uppercase; letter-spacing: 2px; color: #8a93a6; margin-bottom: 1em; }
+  .sub { color: rgba(255,255,255,0.72); font-size: 1.05em; }
+  .meta { margin-top: 1.8em; font-size: 0.9em; color: rgba(255,255,255,0.6); line-height: 1.6; }
+  ul { margin: 0.5em 0 0 1.2em; }
+  li { margin-bottom: 0.5em; font-size: 0.98em; line-height: 1.45; }
+  .lead { font-size: 1.02em; color: #cdd3e0; margin-bottom: 0.6em; line-height: 1.45; }
+
+  .presenter { position: absolute; top: 1.6%; right: 2.5%; font-size: 0.66em; color: #8a93a6; z-index: 5; }
+  .presenter b { color: #3eb489; }
+  .pagenum { position: absolute; bottom: 1.6%; right: 2.5%; font-size: 0.66em; color: #4a5168; }
+
+  /* side-by-side body: text left (top-aligned), visual right (fills height, never overflows) */
+  .body { display: flex; gap: 5%; flex: 1; min-height: 0; align-items: stretch; margin-top: 0.4em; }
+  .body .text { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .body .visual { flex: 1; display: flex; flex-direction: column; gap: 2%;
+    align-items: center; justify-content: center; min-height: 0; }
+  .body .visual.wide { flex: 1.15; }
+  .body .visual img { max-width: 100%; max-height: 100%; width: auto; object-fit: contain;
+    border-radius: 6px; border: 1px solid #232838; }
+  .body .visual .cap { font-size: 0.68em; color: #8a93a6; text-align: center; }
+  /* two stacked images share the column height evenly, each capped so neither clips */
+  .stack2 { display: flex; flex-direction: column; gap: 4%; height: 100%; width: 100%;
+    align-items: center; justify-content: center; }
+  .stack2 figure { flex: 1; min-height: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; width: 100%; }
+  .stack2 img { max-height: 88%; max-width: 100%; width: auto; object-fit: contain;
+    border-radius: 6px; border: 1px solid #232838; }
+  .stack2 figcaption { font-size: 0.64em; color: #8a93a6; margin-top: 0.3em; }
+
+  table { width: 100%; border-collapse: collapse; margin: 0.4em 0; font-size: 0.9em; }
+  th { background: #0f3460; color: white; text-align: left; padding: 0.5em 0.7em; font-size: 0.92em; }
+  td { padding: 0.45em 0.7em; border-bottom: 1px solid #232838; }
+  .flip { color: #f0954e; font-weight: 700; }
+  .stay { color: #4ad99b; font-weight: 700; }
+  .win { color: #4ad99b; font-weight: 700; }
+  .warn { color: #f0954e; font-weight: 700; }
+
+  .pills { margin: 1em 0; line-height: 2.2; }
+  .pill { display:inline-block; background:#1a1a2e; border:1px solid #2a3350;
+    border-radius: 20px; padding: 0.35em 0.9em; font-size: 0.8em; margin: 0.15em 0.2em; }
+
+  .note-beyond { margin-top: 0.8em; font-size: 0.82em; color: #9fe3c6;
+    background: rgba(62,180,137,0.1); border-left: 3px solid #3eb489;
+    border-radius: 4px; padding: 0.6em 0.9em; }
+
+  .figrow { display: flex; gap: 2%; width: 100%; height: 100%; align-items: center; justify-content: center; }
+  .figrow figure { flex: 1; text-align: center; display:flex; flex-direction:column; height:100%; justify-content:center; }
+  .figrow img { max-width: 100%; max-height: 82%; object-fit: contain; border-radius: 6px; border: 1px solid #232838; margin: 0 auto; }
+  .figrow figcaption { font-size: 0.68em; color: #8a93a6; margin-top: 0.4em; }
+
+  /* three-band layout: header+subtext, side-by-side image band, footer takeaway */
+  .subtext { font-size: 0.92em; color: #aeb6c6; margin-top: 0.3em; line-height: 1.5; max-width: 85%; }
+  .imgband { display: flex; gap: 3%; flex: 1; min-height: 0; align-items: center;
+    justify-content: center; margin: 1em 0; }
+  .imgband figure { flex: 1; height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; min-width: 0; }
+  .imgband img { max-width: 100%; max-height: 88%; width: auto; object-fit: contain;
+    border-radius: 6px; border: 1px solid #232838; }
+  .imgband.tall img { max-height: 94%; }
+  .imgband figcaption { font-size: 0.72em; color: #8a93a6; margin-top: 0.5em; line-height: 1.4; max-width: 90%; }
+  .footer-take { font-size: 0.95em; color: #cdd3e0; line-height: 1.45;
+    border-top: 1px solid #232838; padding-top: 0.7em; }
+  .footer-take b { color: #4ad99b; }
+
+  /* vertical flow chart (slide 4): equal-size stacked boxes + bullets beside */
+  .flowwrap { display: flex; gap: 6%; flex: 1; min-height: 0; margin-top: 0.8em; align-items: center; }
+  .flow { flex: 1.1; display: flex; flex-direction: column; justify-content: center;
+    align-items: center; height: 100%; }
+  .flow .box { width: 72%; flex: 1; max-height: 3.1em; min-height: 0;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    background: #1a2133; border: 1px solid #3eb489; border-radius: 8px;
+    font-size: 1.05em; font-weight: 600; color: #e8eaf0; padding: 0.3em 0.6em; }
+  .flow .arrow { color: #3eb489; font-size: 1.3em; line-height: 1; margin: 0.15em 0; }
+  .flow .box.final { background: #15372b; border-color: #4ad99b; color: #4ad99b; }
+  .flowside { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.1em; }
+  .flowside .pt { font-size: 1.1em; line-height: 1.4; color: #cdd3e0; padding-left: 0.9em;
+    border-left: 3px solid #3eb489; }
+  .flowside .pt b { color: #fff; }
+
+  /* stacked diagram layout (slide 5): two wide figures + compact takeaways */
+  .diagstack { display: flex; flex-direction: column; flex: 1; min-height: 0;
+    gap: 1.2em; align-items: center; justify-content: center; margin-top: 0.6em; }
+  .diagstack img { max-width: 100%; max-height: 100%; width: auto; object-fit: contain; }
+  .diag-main { flex: 1.6; min-height: 0; display: flex; align-items: center; justify-content: center; width: 100%; }
+  .diag-sub { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; width: 100%; }
+  .takerow { display: flex; gap: 2.5em; justify-content: center; width: 100%; margin-top: 0.2em; }
+  .takerow .pt { font-size: 0.95em; color: #cdd3e0; line-height: 1.4; padding-left: 0.8em;
+    border-left: 3px solid #3eb489; flex: 1; max-width: 46%; }
+  .takerow .pt b { color: #fff; }
+
+  /* safety checks slide (slide 11): inline flow left, chart right */
+  .safetywrap { display: flex; gap: 4%; flex: 1; min-height: 0; margin-top: 0.5em; align-items: stretch; }
+  .safetywrap .flow-col { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .safetywrap .chart-col { flex: 1.65; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .safetywrap .chart-col img { max-width: 100%; max-height: 100%; width: auto; object-fit: contain;
+    border-radius: 6px; border: 1px solid #232838; }
+
+  /* inline flowchart */
+  .iflow { display: flex; flex-direction: column; align-items: center; gap: 0; width: 100%; height: 100%; justify-content: center; }
+  .iflow .sec-label { font-size: 0.65em; color: #8ab4f8; font-style: italic; margin-bottom: 0.6em; letter-spacing: 0.03em; }
+  .iflow .sec-label.gold { color: #f0b050; margin-top: 0.9em; }
+  .iflow .fbox { width: 78%; padding: 0.65em 0.7em; border-radius: 8px; text-align: center;
+    font-size: 0.82em; font-weight: 600; line-height: 1.35; border: 2px solid; }
+  .iflow .fbox.blue  { background: rgba(30,58,95,0.7);  border-color: #5090d0; color: #d0e4ff; }
+  .iflow .fbox.green { background: rgba(15,42,26,0.7);  border-color: #3eb489; color: #4ad99b; }
+  .iflow .fbox.gold  { background: rgba(42,32,0,0.7);   border-color: #d4a800; color: #ffd060; }
+  .iflow .fbox.teal  { background: rgba(10,42,26,0.7);  border-color: #4ad99b; color: #4ad99b; }
+  .iflow .farrow { color: #4ad99b; font-size: 1.1em; line-height: 1; margin: 0.45em 0; }
+  .iflow .farrow.gold { color: #d4a800; }
+  .iflow .flabel { font-size: 0.62em; color: #4ad99b; margin: -0.2em 0 0.1em 2.5em; align-self: flex-start; }
+  .iflow .flabel.gold { color: #d4a800; font-style: italic; }
+  .iflow .frow { display: flex; align-items: center; gap: 0.5em; width: 100%; justify-content: center; }
+  .iflow .frow .no-box { flex: 0 0 auto; padding: 0.45em 0.6em; border-radius: 7px;
+    font-size: 0.72em; line-height: 1.3; text-align: center; border: 1.5px solid; }
+  .iflow .frow .no-box.red    { background: rgba(42,13,13,0.7); border-color: #e05050; color: #ff9898; }
+  .iflow .frow .no-box.orange { background: rgba(30,16,0,0.7);  border-color: #e08000; color: #ffb060; }
+  .iflow .frow .no-label { font-size: 0.65em; color: #e05050; white-space: nowrap; }
+  .iflow .frow .no-label.orange { color: #e08000; }
+  .iflow .frow .main-gate { flex: 1; }
+
+  /* glassmorphism utility — applied to cards, tiles, flow boxes, callouts */
+  .glass {
+    background: rgba(255,255,255,0.055);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 14px;
+  }
+
+  /* override flat backgrounds on elements that now use glass */
+  .flow .box { background: rgba(255,255,255,0.055) !important; backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(62,180,137,0.35) !important; border-radius: 10px; }
+  .flow .box.final { background: rgba(62,180,137,0.12) !important; border-color: rgba(74,217,155,0.5) !important; }
+  .note-beyond { background: rgba(62,180,137,0.08); backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px); border-left: none; border: 1px solid rgba(62,180,137,0.25);
+    border-radius: 10px; }
+  .flowside .pt { border-left: 3px solid rgba(62,180,137,0.6); }
+  .topfig .row .side { border-left: 3px solid rgba(62,180,137,0.6); }
+  .takerow .pt { border-left: 3px solid rgba(62,180,137,0.6); }
+
+  /* conclusion layout */
+  .concl-wrap { display: flex; gap: 3%; flex: 1; min-height: 0; align-items: stretch; }
+  .concl-left { flex: 1.05; display: flex; flex-direction: column; justify-content: space-between; }
+  .concl-hero { }
+  .concl-hero .hero-num { font-size: 3.6em; font-weight: 700; color: #4ad99b; line-height: 1; }
+  .concl-hero .hero-label { font-size: 0.95em; color: #aeb6c6; margin-top: 0.3em; line-height: 1.45; }
+  .concl-limits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75em; }
+  .concl-limits li { font-size: 0.92em; color: #d2d8e4; line-height: 1.5; padding-left: 1em; position: relative; }
+  .concl-limits li::before { content: "—"; position: absolute; left: 0; color: #3eb489; font-weight: 700; }
+  .concl-right { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 0.8em; }
+  .c-tile { padding: 1.2em 1.4em; display: flex; flex-direction: column; justify-content: center; }
+  .c-tile .ct-num { font-size: 1.9em; font-weight: 700; line-height: 1.1; margin-bottom: 0.25em; }
+  .c-tile .ct-label { font-size: 0.82em; color: #aeb6c6; line-height: 1.45; }
+  .c-tile-green  .ct-num { color: #4ad99b; }
+  .c-tile-blue   .ct-num { color: #7bb6e8; }
+  .c-tile-orange .ct-num { color: #f0954e; }
+  .c-tile-red    .ct-num { color: #f07070; }
+
+  /* three takeaways under one framed diagram (slide 6) */
+  .takerow.three { gap: 1.8em; }
+  .takerow.three .pt { max-width: 32%; font-size: 0.9em; }
+  img.framed { border-radius: 6px; border: 1px solid #232838; }
+
+  /* table + ROC side by side (slide 12) */
+  .cmp { display: flex; gap: 4%; flex: 1; min-height: 0; margin-top: 0.7em; align-items: stretch; }
+  .cmp .tbl-col { flex: 1.3; display: flex; flex-direction: column; justify-content: center; }
+  .cmp .tbl-col table { font-size: 1.0em; }
+  .cmp .tbl-col table th { font-size: 0.95em; padding: 0.65em 0.75em; }
+  .cmp .tbl-col table td { padding: 0.6em 0.75em; }
+  .cmp .tbl-col .side { font-size: 0.90em; line-height: 1.5; color: #cdd3e0; margin-top: 0.9em;
+    padding-left: 0.9em; border-left: 3px solid rgba(62,180,137,0.6); }
+  .cmp .tbl-col .side b { color: #4ad99b; }
+  .cmp figure { flex: 1.2; min-height: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; }
+  .cmp figure img { max-width: 100%; max-height: 100%; width: auto; object-fit: contain;
+    border-radius: 6px; border: 1px solid #232838; }
+  .cmp figcaption { font-size: 0.72em; color: #8a93a6; margin-top: 0.5em; line-height: 1.4; text-align: center; }
+
+  /* team cards (slide 16) */
+  .team { display: flex; gap: 2.5%; min-height: 0; align-items: stretch; margin: 2em 0 auto; }
+  .team .card { flex: 1; padding: 1.5em 1.6em 1.2em; display: flex; flex-direction: column; }
+  .team .card .who { font-size: 1.45em; font-weight: 700; line-height: 1.15; }
+  .team .card.hope { border-top: 3px solid #4ad99b; }
+  .team .card.hope .who { color: #4ad99b; }
+  .team .card.tamim { border-top: 3px solid #5b9cf6; }
+  .team .card.tamim .who { color: #5b9cf6; }
+  .team .card.rodrigo { border-top: 3px solid #f0954e; }
+  .team .card.rodrigo .who { color: #f0954e; }
+  .team .card .role { font-size: 0.77em; color: #aeb6c6; line-height: 1.4; margin: 0.3em 0 0.5em; }
+  .team .card .adv { font-size: 0.77em; color: #8a93a6; margin-bottom: 0.9em; }
+  .team .card .adv b { color: #cdd3e0; }
+  .team .card ul { margin: 0 0 0 1.1em; padding: 0; }
+  .team .card li { font-size: 0.95em; color: #d2d8e4; line-height: 1.5; margin-bottom: 0.6em; list-style: none; margin-left: -1.1em; padding-left: 1.1em; }
+  .tag-data     { display: inline-block; font-size: 0.72em; font-weight: 700; padding: 1px 7px; border-radius: 3px; margin-right: 5px; vertical-align: middle; background: rgba(91,156,246,0.18); color: #7eb8f7; border: 1px solid rgba(91,156,246,0.35); }
+  .tag-model    { display: inline-block; font-size: 0.72em; font-weight: 700; padding: 1px 7px; border-radius: 3px; margin-right: 5px; vertical-align: middle; background: rgba(74,217,155,0.15); color: #4ad99b; border: 1px solid rgba(74,217,155,0.35); }
+  .tag-eval     { display: inline-block; font-size: 0.72em; font-weight: 700; padding: 1px 7px; border-radius: 3px; margin-right: 5px; vertical-align: middle; background: rgba(240,149,78,0.15); color: #f0954e; border: 1px solid rgba(240,149,78,0.35); }
+  .tag-app      { display: inline-block; font-size: 0.72em; font-weight: 700; padding: 1px 7px; border-radius: 3px; margin-right: 5px; vertical-align: middle; background: rgba(180,120,240,0.15); color: #c47ef0; border: 1px solid rgba(180,120,240,0.35); }
+  .tag-docs     { display: inline-block; font-size: 0.72em; font-weight: 700; padding: 1px 7px; border-radius: 3px; margin-right: 5px; vertical-align: middle; background: rgba(160,170,190,0.15); color: #9ea8bc; border: 1px solid rgba(160,170,190,0.3); }
+
+  /* closing slide */
+  .meta a { color: #4ad99b; text-decoration: none; }
+  .meta .todo { color: #f0954e; font-weight: 600; }
+
+  /* nav */
+  .nav { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 10px; align-items: center; z-index: 10; }
+  .nav button { background: #1a1f2e; color: #cdd3e0; border: 1px solid #2a3350;
+    border-radius: 6px; padding: 6px 14px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .nav button:hover { background: #24304a; }
+  .nav .count { font-size: 12px; color: #6b7488; min-width: 60px; text-align: center; }
+  .hint { position: fixed; bottom: 16px; right: 16px; font-size: 11px; color: #3a4158; z-index: 10; }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <!-- 1 TITLE -->
+  <section class="slide title active">
+    <div class="tag">Final Project</div>
+    <h1>Plant Health Assistant</h1>
+    <p class="sub">Classifying tomato leaf diseases from images using transfer-learning features</p>
+    <div class="meta">
+      Data Science Fundamentals, Semester 3 &nbsp;&middot;&nbsp; Lecturer: Rhythm Bhatia<br>
+      Hope &middot; Rodrigo &middot; Tamim
+    </div>
+  </section>
+
+  <!-- 2 PROBLEM -->
+  <section class="slide">
+    <div class="presenter"><b>Tamim</b></div>
+    <div class="kicker">Opening</div>
+    <h2>Problem and Motivation</h2>
+    <p class="subtext">Tomato crops suffer from fungal and fungus-like diseases that are treatable if caught early, but most growers rely on visual inspection with no diagnostic tool. <b style="color:#4ad99b;">Our goal:</b> a web app that takes a photo of a leaf and says whether it is healthy or shows a specific disease, using features from a pretrained image model, <em>without</em> training a neural network from scratch.</p>
+    <div class="imgband tall">
+      <figure><img src="deck_figures/five_classes.png" alt="the five tomato leaf classes"><figcaption>The five classes we classify: one healthy, four diseases. Telling them apart by eye is exactly the task growers struggle with.</figcaption></figure>
+    </div>
+    <div class="pagenum">2</div>
+  </section>
+
+  <!-- 3 DATASET -->
+  <section class="slide">
+    <div class="presenter"><b>Rodrigo</b></div>
+    <div class="kicker">Data and Pipeline</div>
+    <h2>Dataset and Data Quality</h2>
+    <p class="subtext">PlantVillage tomato subset &middot; 7,209 images across 5 classes &middot; all 256&times;256 RGB &middot; 14 exact duplicates dropped.</p>
+    <div class="imgband tall">
+      <figure><img src="../reports/figures/class_distribution.png" alt="class distribution"><figcaption><b style="color:#4ad99b;">Class imbalance:</b> Late Blight has ~2&times; the smallest classes, so we report macro F1 alongside accuracy.</figcaption></figure>
+      <figure><img src="deck_figures/sample_images_hires.png" alt="sample leaves per class"><figcaption>Sample leaves per class</figcaption></figure>
+    </div>
+    <div class="pagenum">3</div>
+  </section>
+
+  <!-- 4 APPROACH -->
+  <section class="slide">
+    <div class="presenter"><b>Rodrigo</b></div>
+    <div class="kicker">Data and Pipeline</div>
+    <h2>Our Approach</h2>
+    <p class="subtext">A pipeline that turns an image classification problem into a tabular one.</p>
+    <div class="flowwrap">
+      <div class="flow">
+        <div class="box glass">Photo</div>
+        <div class="arrow">&darr;</div>
+        <div class="box glass">Resize to 224&times;224</div>
+        <div class="arrow">&darr;</div>
+        <div class="box glass">MobileNetV2 (frozen)</div>
+        <div class="arrow">&darr;</div>
+        <div class="box glass">1280-d feature vector</div>
+        <div class="arrow">&darr;</div>
+        <div class="box glass">Ensemble classifier</div>
+        <div class="arrow">&darr;</div>
+        <div class="box glass">Two safety checks</div>
+        <div class="arrow">&darr;</div>
+        <div class="box final glass">Diagnosis or warning</div>
+      </div>
+      <div class="flowside">
+        <div class="pt"><b>No neural-network training.</b> MobileNetV2 is a fixed feature extractor.</div>
+        <div class="pt"><b>Classical models</b> (Logistic Regression, XGBoost, SVM) run on the extracted features.</div>
+        <div class="pt"><b>Two anomaly detectors</b> warn when a photo is not a leaf photo, or when a "Healthy" answer does not look like healthy leaves.</div>
+      </div>
+    </div>
+    <div class="pagenum">4</div>
+  </section>
+
+  <!-- 5 FEATURE EXTRACTION -->
+  <section class="slide">
+    <div class="presenter"><b>Hope</b></div>
+    <div class="kicker">Data and Pipeline</div>
+    <h2>Feature Extraction (Transfer Learning)</h2>
+    <p class="subtext">MobileNetV2 was trained on ImageNet (1.2M images). It already knows edges, textures, shapes and colour. We keep those layers frozen and reuse that knowledge instead of learning it again.</p>
+    <div class="diagstack">
+      <div class="diag-main"><img src="deck_figures/transfer_learning_diagram.png" alt="transfer learning: frozen layers, cut, our classifier"></div>
+      <div class="diag-sub"><img src="deck_figures/feature_vector_strip.png" alt="image to 1280-d feature vector"></div>
+      <div class="takerow">
+        <div class="pt"><b>Why freeze?</b> No GPU or network training needed. Features are computed once for all 7,209 images, and every classical model is compared on identical inputs.</div>
+        <div class="pt"><b>Reproducible.</b> Vectors are saved once to a Parquet file; every model and notebook reads the same file. We train classical models on the saved features.</div>
+      </div>
+    </div>
+    <div class="pagenum">5</div>
+  </section>
+
+  <!-- 6 EDA -->
+  <section class="slide">
+    <div class="presenter"><b>Hope</b></div>
+    <div class="kicker">Exploratory Analysis</div>
+    <h2>Exploratory Analysis and Separability</h2>
+    <p class="subtext">The paradox: by plain distance the classes overlap (silhouette ~0.06, only Healthy clearly apart), yet the best models reach 94&ndash;96% accuracy. A classifier learns <em>which feature directions matter</em> from the labels; an unsupervised distance does not. k-means without labels never recovers the five classes (ARI &le; 0.31).</p>
+    <div class="imgband tall">
+      <figure><img src="../reports/figures/tsne_feature_space.png" alt="t-SNE"><figcaption>t-SNE of the 1,280-d features: classes partly overlap.</figcaption></figure>
+      <figure><img src="../reports/figures/silhouette_by_class.png" alt="silhouette"><figcaption>Silhouette by class (mean 0.059): only Healthy stands clearly apart.</figcaption></figure>
+    </div>
+    <div class="pagenum">6</div>
+  </section>
+
+  <!-- 7 LOGISTIC REGRESSION -->
+  <section class="slide">
+    <div class="presenter"><b>Tamim</b></div>
+    <div class="kicker">Models</div>
+    <h2>Baseline: Logistic Regression</h2>
+    <div class="body">
+      <div class="text">
+        <ul>
+          <li>A linear model: the performance floor every other model must beat.</li>
+          <li>Grouped 5-fold cross-validation on the training set only.</li>
+          <li><b>Test accuracy 93.9%, macro F1 0.932.</b> Already strong, because MobileNet features are close to linearly separable.</li>
+          <li>Fast and tiny: prediction in 0.04 ms per image, model file 0.03 MB.</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <img src="../reports/figures/lr_confusion_matrix.png" alt="LR confusion matrix">
+      </div>
+    </div>
+    <div class="pagenum">7</div>
+  </section>
+
+  <!-- 8 RANDOM FOREST -->
+  <section class="slide">
+    <div class="presenter"><b>Hope</b></div>
+    <div class="kicker">Models</div>
+    <h2>Random Forest</h2>
+    <p class="subtext">The proposal named Random Forest as the "improved model". Testing showed it underperforms, which is why we went further.</p>
+    <div class="body">
+      <div class="text">
+        <ul>
+          <li>Bagging ensemble of decision trees (Lab 4), tuned with GridSearchCV.</li>
+          <li><b>Macro F1 0.813</b> — the weakest model in the project.</li>
+          <li>Overfits most: finds only 83 of 200 Early Blight leaves on the test set (recall 0.41).</li>
+          <li>Adding it to the ensemble does not help; it was dropped from the final vote.</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <img src="../reports/figures/rf_confusion_matrix.png" alt="Random Forest confusion matrix">
+      </div>
+    </div>
+    <div class="pagenum">8</div>
+  </section>
+
+  <!-- 9 XGBOOST -->
+  <section class="slide">
+    <div class="presenter"><b>Rodrigo</b></div>
+    <div class="kicker">Models</div>
+    <h2>XGBoost</h2>
+    <p class="subtext">Gradient boosting with balanced class weights. A large step up from the Random Forest — and the motivation to build an ensemble.</p>
+    <div class="body">
+      <div class="text">
+        <ul>
+          <li>24-candidate RandomizedSearchCV; validation curve picks depth 2.</li>
+          <li>All 1,280 features beat SelectKBest (300) and PCA (100): CV macro F1 0.907 vs 0.887 and 0.889.</li>
+          <li><b>Macro F1 0.929</b> — ties the baseline. Finds Early Blight far more often than the Random Forest (recall 0.86 vs 0.41).</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <img src="../reports/figures/xgb_validation_curve.png" alt="XGBoost validation curve">
+      </div>
+    </div>
+    <div class="pagenum">9</div>
+  </section>
+
+  <!-- 10 ENSEMBLE -->
+
+  <section class="slide">
+    <div class="presenter"><b>Rodrigo</b></div>
+    <div class="kicker">Models</div>
+    <h2>The Ensemble (final model)</h2>
+    <div class="body">
+      <div class="text">
+        <p class="lead">Add an SVM (RBF kernel, tuned by grid search) as a third, different kind of model, then average the probabilities of LR + XGBoost + SVM (soft voting).</p>
+        <ul>
+          <li>Different kinds (linear, trees, kernel) are wrong on <em>different</em> images, so averaging lets two outvote a confidently-wrong third.</li>
+          <li><b>Macro F1 0.950</b>, best of the project, significantly above the baseline (McNemar p = 0.001). Matches or improves every class.</li>
+          <li>Stacking was no better than the plain average, so we kept the simpler one.</li>
+        </ul>
+        <div class="note-beyond">The SVM and ensemble go beyond the proposal (which only listed XGBoost as optional). The SVM is the best single model; the ensemble's gain over it is not statistically significant, but it has the best Brier score and ROC-AUC across all models.</div>
+      </div>
+      <div class="visual">
+        <img src="../reports/figures/ensemble_confusion_matrix.png" alt="ensemble confusion matrix">
+      </div>
+    </div>
+    <div class="pagenum">10</div>
+  </section>
+
+  <!-- 11 MODEL COMPARISON -->
+  <section class="slide">
+    <div class="presenter"><b>Tamim</b></div>
+    <div class="kicker">Evaluation and Results</div>
+    <h2>Model Comparison</h2>
+    <p class="subtext">All five models on the same held-out test set (1,442 images). Ensemble vs. baseline: McNemar p = 0.001. Ensemble vs. SVM: p = 0.46 (not significant).</p>
+    <div class="cmp">
+      <div class="tbl-col">
+        <table>
+          <tr><th>Model</th><th>Acc.</th><th>Macro F1</th><th>ROC-AUC</th><th>Brier &darr;</th></tr>
+          <tr><td>Logistic Regression</td><td>93.9%</td><td>0.932</td><td>0.995</td><td>0.092</td></tr>
+          <tr><td>Random Forest</td><td>84.6%</td><td class="warn">0.813</td><td>0.976</td><td>0.313</td></tr>
+          <tr><td>XGBoost</td><td>93.8%</td><td>0.929</td><td>0.994</td><td>0.093</td></tr>
+          <tr><td>SVM</td><td>95.2%</td><td>0.946</td><td>0.990</td><td>0.091</td></tr>
+          <tr><td><b>Ensemble</b></td><td class="win">95.6%</td><td class="win">0.950</td><td class="win">0.996</td><td class="win">0.071</td></tr>
+        </table>
+        <div class="side"><b>Early Blight</b> is the hardest class for every model (ensemble F1 0.888). Stacking was no better than the plain average.</div>
+      </div>
+      <figure>
+        <img src="../reports/figures/roc_ensemble_only.png" alt="ROC curves per class for the ensemble">
+        <figcaption>Ensemble ROC curves per class (macro AUC = 0.996). Early Blight is the lowest curve.</figcaption>
+      </figure>
+    </div>
+    <div class="pagenum">11</div>
+  </section>
+
+  <!-- 12 HOW WE FOUND AND FIXED DATA LEAKAGE -->
+  <section class="slide">
+    <div class="presenter"><b>Hope</b></div>
+    <div class="kicker">Process Challenges</div>
+    <h2>How We Found and Fixed Data Leakage</h2>
+    <p class="subtext">PlantVillage photographs the same leaf several times. If two photos of one leaf land on opposite sides of the split, the model is tested on something it has effectively already seen.</p>
+    <div class="diagstack">
+      <div class="diag-main"><img class="framed" src="deck_figures/leak_split_diagram_v2.png" alt="leaky vs grouped split: the repeated leaf is ringed and pointed to in both the training and the test set"></div>
+      <div class="takerow three">
+        <div class="pt"><b>First audit.</b> The split called a grouped splitter, but the leaf key was unique per image, so nothing was grouped.</div>
+        <div class="pt"><b>Second pass.</b> One Late Blight series photographed the same leaf on several days, so 37 test images still had a sibling in training.</div>
+        <div class="pt"><b>Now.</b> <code>StratifiedGroupKFold</code> on a corrected leaf ID keeps all 324 multi-photo leaves (814 images) on one side. Every model was re-run.</div>
+      </div>
+    </div>
+    <div class="pagenum">12</div>
+  </section>
+
+  <!-- 13 LIMITATIONS AND BOUNDARIES -->
+  <section class="slide">
+    <div class="presenter"><b>Rodrigo</b></div>
+    <div class="kicker">Challenges and Limitations</div>
+    <h2>Limitations and Boundaries</h2>
+    <div class="body">
+      <div class="text">
+        <p class="lead">Nearly every leaf sits on a grey background, so the model partly learned the <em>background</em>, not only the leaf. Change only the background and the prediction flips.</p>
+        <table>
+          <tr><th>True class</th><th>Grey</th><th>Black</th><th>White</th></tr>
+          <tr><td>Healthy</td><td class="stay">Healthy</td><td class="flip">Late Blight</td><td class="flip">Early Blight</td></tr>
+          <tr><td>Leaf Mold</td><td class="stay">Leaf Mold</td><td class="flip">Late Blight</td><td class="flip">Septoria</td></tr>
+          <tr><td>Septoria</td><td class="stay">Septoria</td><td class="flip">Late Blight</td><td class="flip">Late Blight</td></tr>
+        </table>
+        <ul>
+          <li>4 of the 5 leaves we tested change class (3 shown); several drift to <b>Late Blight</b>, the largest class.</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <div class="figrow">
+          <figure><img src="demo_background/Healthy_orig.png" alt="grey"><figcaption>Grey: Healthy 99%</figcaption></figure>
+          <figure><img src="demo_background/Healthy_black.png" alt="black"><figcaption class="flip">Black: Late Blight 78%</figcaption></figure>
+        </div>
+      </div>
+    </div>
+    <div class="pagenum">13</div>
+  </section>
+
+  <!-- 14 CONCLUSIONS -->
+  <section class="slide">
+    <div class="presenter"><b>Hope</b></div>
+    <div class="kicker">Wrap-up</div>
+    <h2>Conclusions</h2>
+    <div class="concl-wrap">
+      <div class="concl-left">
+        <div class="concl-hero">
+          <div class="hero-num">0.950 macro F1</div>
+          <div class="hero-label">ensemble of LR + XGBoost + SVM<br>significantly above the baseline (McNemar p&nbsp;=&nbsp;0.001) on the leak-free test set</div>
+        </div>
+        <ul class="concl-limits">
+          <li><b>Lab photos only.</b> No field validation; changing only the background can flip the prediction.</li>
+          <li><b>Unseen diseases slip through.</b> 33% of Target Spot and 27% of Spider Mite pass as Healthy with no warning.</li>
+          <li><b>Next steps.</b> Test on field photos; train on all ten PlantVillage tomato classes or fine-tune the feature extractor.</li>
+        </ul>
+      </div>
+      <div class="concl-right">
+        <div class="c-tile c-tile-green glass">
+          <div class="ct-num">95.6%</div>
+          <div class="ct-label">Ensemble accuracy. SVM reaches 95.2% — gap not statistically significant.</div>
+        </div>
+        <div class="c-tile c-tile-blue glass">
+          <div class="ct-num">72% &rarr; 2%</div>
+          <div class="ct-label">Known-disease leaves wrongly warned, before and after the safety-check rebuild.</div>
+        </div>
+        <div class="c-tile c-tile-green glass">
+          <div class="ct-num">95.5%</div>
+          <div class="ct-label">Non-leaf photos caught at 1.5% false alarms on tomato leaves.</div>
+        </div>
+        <div class="c-tile c-tile-orange glass">
+          <div class="ct-num">Early Blight</div>
+          <div class="ct-label">Hardest class for every model: F1 0.888 with the ensemble.</div>
+        </div>
+      </div>
+    </div>
+    <div class="pagenum">14</div>
+  </section>
+
+  <!-- 15 TEAM AND TASK SPLIT -->
+  <section class="slide">
+    <div class="presenter"><b>All</b></div>
+    <div class="kicker">Wrap-up</div>
+    <h2>Team and Task Split</h2>
+    <p class="subtext">Who built what. Each phase was developed on its owner's branch and merged through a pull request.</p>
+    <div class="team">
+      <div class="card glass hope">
+        <div class="who">Hope</div>
+        <div class="role">Data pipeline, Random Forest, app</div>
+        <div class="adv"><b>Advanced model:</b> Random Forest</div>
+        <ul>
+          <li><span class="tag-data">Data</span>EDA, data quality checks, and MobileNetV2 feature extraction</li>
+          <li><span class="tag-model">Modelling</span>Random Forest: grid search and confusion matrix</li>
+          <li><span class="tag-eval">Evaluation</span>Random Forest diagnostics and the model comparison tab</li>
+          <li><span class="tag-app">App</span>Implement Streamlit app</li>
+          <li><span class="tag-docs">Docs</span>Final notebook cleanup and the presentation deck</li>
+        </ul>
+      </div>
+      <div class="card glass tamim">
+        <div class="who">Tamim</div>
+        <div class="role">Baseline, evaluation, deployment</div>
+        <div class="adv"><b>Advanced model:</b> Logistic Regression</div>
+        <ul>
+          <li><span class="tag-data">Data</span>Data leakage audit and corrected train/test split</li>
+          <li><span class="tag-model">Modelling</span>Logistic Regression baseline: training, confusion matrix, 5-fold cross-validation</li>
+          <li><span class="tag-eval">Evaluation</span>Model comparison: metrics table, ROC curves, PR curves, calibration, bias-variance, error inspection</li>
+          <li><span class="tag-docs">Docs</span>Conclusion and limitations</li>
+          <li><span class="tag-app">App</span>Deployment to Streamlit Community Cloud</li>
+        </ul>
+      </div>
+      <div class="card glass rodrigo">
+        <div class="who">Rodrigo</div>
+        <div class="role">Visualisation, final model, safety checks</div>
+        <div class="adv"><b>Advanced model:</b> SVM and ensemble</div>
+        <ul>
+          <li><span class="tag-data">Data</span>Feature-space visualisation (t-SNE, silhouette, class distances), leakage audit, XGBoost fixes</li>
+          <li><span class="tag-model">Modelling</span>SVM and the soft-voting ensemble</li>
+          <li><span class="tag-eval">Evaluation</span>Isolation Forest anomaly detection and domain-shift evaluation</li>
+          <li><span class="tag-app">App</span>Testing and QA</li>
+          <li><span class="tag-docs">Docs</span>Limitations write-up</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pagenum">15</div>
+  </section>
+
+  <!-- 16 THANK YOU (not counted towards the 15-slide limit) -->
+  <section class="slide title">
+    <div class="tag">Thank you</div>
+    <h1>Questions?</h1>
+    <p class="sub">Try the app and read the code</p>
+    <div class="meta">
+      Live demo: <span class="todo">link to be added after deployment</span><br>
+      Code: <a href="https://github.com/hwnest25/plant_health_assistant" target="_blank" rel="noopener">github.com/hwnest25/plant_health_assistant</a><br>
+      Hope &middot; Rodrigo &middot; Tamim
+    </div>
+  </section>
+
+</div>
+
+<div class="nav"></div>
+
+<div class="nav">
+  <button onclick="go(-1)">&larr; Prev</button>
+  <span class="count" id="count"></span>
+  <button onclick="go(1)">Next &rarr;</button>
+</div>
+<div class="hint">&larr; &rarr; arrow keys &middot; click to advance</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+  }
+  function go(d) { show(i + d); }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') go(1);
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1);
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+  });
+  document.getElementById('stage').addEventListener('click', e => {
+    if (!e.target.closest('.nav')) go(1);
+  });
+  show(0);
+</script>
+
+</body>
+</html>

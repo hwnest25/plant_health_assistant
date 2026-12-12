@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plant Health Assistant: Presentation Outline</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #eaecf0;
+    color: #1a1a2e;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .cover {
+    background: linear-gradient(135deg, #1a1a2e 0%, #1a3a3a 60%, #0f3460 100%);
+    color: white;
+    padding: 70px 70px 50px;
+    min-height: 220px;
+  }
+
+  .cover-tag {
+    display: inline-block;
+    background: #3eb489;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+
+  .cover h1 {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 14px;
+    max-width: 720px;
+  }
+
+  .cover-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 30px;
+  }
+
+  .cover-meta {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    padding-top: 20px;
+    margin-top: 20px;
+  }
+
+  .cover-meta-item .label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #a8c8e8;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+
+  .cover-meta-item .value {
+    font-size: 12px;
+    color: rgba(255,255,255,0.9);
+    font-weight: 600;
+  }
+
+  .slides-wrapper {
+    padding: 40px 70px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .slide-card {
+    background: white;
+    border-radius: 8px;
+    padding: 20px 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-left: 4px solid #3eb489;
+  }
+
+  .slide-card:nth-child(3n+2) { border-left-color: #5b9bd5; }
+  .slide-card:nth-child(3n+3) { border-left-color: #6b7280; }
+
+  .slide-num {
+    background: #3eb489;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .slide-card:nth-child(3n+2) .slide-num { background: #5b9bd5; }
+  .slide-card:nth-child(3n+3) .slide-num { background: #6b7280; }
+
+  .slide-content {
+    flex: 1;
+  }
+
+  .slide-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 4px;
+  }
+
+  .slide-desc {
+    font-size: 12px;
+    color: #666;
+  }
+
+  .slide-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .presenter-badge {
+    background: #f0f0f5;
+    color: #888;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .section-divider {
+    padding: 10px 0 2px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #888;
+  }
+
+  .footer {
+    background: #1a1a2e;
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    padding: 16px;
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  .note-box {
+    background: white;
+    border-radius: 8px;
+    padding: 16px 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    border-left: 4px solid #3eb489;
+    margin-bottom: 8px;
+  }
+
+  .note-box h3 {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #3eb489;
+    margin-bottom: 6px;
+  }
+
+  .note-box p {
+    font-size: 12px;
+    color: #555;
+  }
+  .criteria-box {
+    background: white; border-radius: 8px; padding: 20px 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07); border-left: 4px solid #0f3460; margin-bottom: 14px;
+  }
+  .criteria-box h3 {
+    font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    color: #0f3460; margin-bottom: 4px;
+  }
+  .criteria-box p.cx { font-size: 12px; color: #666; margin-bottom: 12px; }
+  table.crit { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.crit th { background: #0f3460; color: white; text-align: left; padding: 8px 10px; font-size: 11px; font-weight: 600; }
+  table.crit td { padding: 7px 10px; border-bottom: 1px solid #eee; color: #333; vertical-align: top; }
+  table.crit tr:nth-child(even) td { background: #f7f8fa; }
+  .exceed { color: #1a8a63; font-weight: 600; }
+  .note-beyond {
+    margin-top: 8px; font-size: 11.5px; color: #1a8a63;
+    background: #f0faf6; border-radius: 4px; padding: 6px 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-tag">Presentation Outline</div>
+  <h1>Plant Health Assistant</h1>
+  <div class="cover-sub">Data Science Fundamentals Final Project — Hope, Tamim, Rodrigo</div>
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <div class="label">Course</div>
+      <div class="value">Data Science Fundamentals, Semester 3</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Lecturer</div>
+      <div class="value">Rhythm Bhatia</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Final model</div>
+      <div class="value">Ensemble (LR + XGBoost + SVM), macro F1 0.950</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Slides</div>
+      <div class="value">16 slides incl. cover (live demo in person)</div>
+    </div>
+  </div>
+</div>
+
+<div class="slides-wrapper">
+
+  <div class="note-box">
+    <h3>How to use this outline</h3>
+    <p>This outline is the skeleton only. Content and visuals go in the full presentation file, drawn from the final (leak-free) numbers and the figures in <code>reports/figures/</code>.</p>
+    <p style="margin-top:8px;"><strong>Live demo (in person, after the slides):</strong> split three ways across the app's three tabs so each presenter drives one &mdash; Diagnosis (verdict + confidence + safety badge), Per-model (upload the three-way-disagreement image to show the models split and why the ensemble helps), and Model comparison (results table + figures). Close with an off-script upload (a non-leaf photo or phone photo) so the safety check fires live. Tab owners to be agreed by the team.</p>
+  </div>
+
+  <div class="criteria-box">
+    <h3>Criteria coverage</h3>
+    <p class="cx">Each deliverable from the project proposal (sections 5&ndash;11 and the course-content table) mapped to the slide that covers it. Every criterion is met; several are exceeded beyond what the proposal promised.</p>
+    <table class="crit">
+      <tr><th>Proposal criterion</th><th>Slide(s)</th><th>Status</th></tr>
+      <tr><td>Transfer learning / feature extraction (MobileNetV2)</td><td>5</td><td>Met</td></tr>
+      <tr><td>Baseline model (Logistic Regression)</td><td>8</td><td>Met</td></tr>
+      <tr><td>Improved model (Random Forest + GridSearchCV)</td><td>9</td><td>Met</td></tr>
+      <tr><td>XGBoost (optional extension)</td><td>9, 10</td><td class="exceed">Exceeded &mdash; tuned, class-weighted</td></tr>
+      <tr><td>Anomaly detection (Isolation Forest)</td><td>11, 12, 15</td><td class="exceed">Exceeded &mdash; two detectors, ROC thresholds</td></tr>
+      <tr><td>Evaluation metrics (accuracy, macro F1, per-class P/R, confusion matrix, CV)</td><td>13</td><td>Met</td></tr>
+      <tr><td>Data splitting / leakage prevention</td><td>6</td><td class="exceed">Exceeded &mdash; caught and fixed a real leak</td></tr>
+      <tr><td>Visualizations (class dist, samples, t-SNE, confusion, F1, importances, anomaly scores)</td><td>3, 7, 13</td><td class="exceed">Exceeded &mdash; + silhouette</td></tr>
+      <tr><td>Live demo on Streamlit</td><td>Demo</td><td>Met (pending cloud deploy)</td></tr>
+      <tr><td>Domain shift / main challenge</td><td>14, 15</td><td class="exceed">Exceeded &mdash; original background experiment</td></tr>
+      <tr><td>Best-model result</td><td>10, 13</td><td class="exceed">Exceeded &mdash; ensemble beats baseline (p = 0.001)</td></tr>
+      <tr><td>Course content (Labs 2&ndash;6: metrics, trees, ensembles, clustering, bias-variance)</td><td>7, 8, 9, 11, 13</td><td>Met</td></tr>
+    </table>
+  </div>
+
+  <div class="section-divider">Opening</div>
+
+  <div class="slide-card">
+    <div class="slide-num">1</div>
+    <div class="slide-content">
+      <div class="slide-title">Title Slide</div>
+      <div class="slide-desc">Project name, team names (Hope, Tamim, Rodrigo), course, lecturer, and date.</div>
+    </div>
+    <div class="slide-meta">
+      <div class="presenter-badge">Tamim</div>
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-num">2</div>
+    <div class="slide-content">
+      <div class="slide-title">Problem and Motivation</div>
+      <div class="slide-desc">Why early tomato disease detection matters for growers and what gap this tool fills.</div>
+    </div>
+    <div class="slide-meta">
+      <div class="presenter-badge">Tamim</div>
+    </div>
+  </div>
+
+  <div class="section-divider">Data and Pipeline</div>
+
+  <div class="slide-card">
+    <div class="slide-num">3</div>
+    <div class="slide-content">
+      <div class="slide-title">Dataset and Data Quality</div>
+      <div class="slide-desc">PlantVillage tomato subset: 5 classes, ~7,200 images after dropping duplicates, class imbalance, licence. Quality checks: corrupt files, image sizes, exact duplicates.</div>
+    </div>
+    <div class="slide-meta">
+      <div class="presenter-badge">Rodrigo</div>
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-num">4</div>
+    <div class="slide-content">
+      <div class="slide-title">Our Approach</div>
+      <div class="slide-desc">End-to-end pipeline diagram: photo upload, MobileNetV2 features, ensemble classifier, two anomaly detectors, prediction with safety checks.</div>
+    </div>
+    <div class="slide-meta">
+      <div class="presenter-badge">Hope</div>
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-num">5</div>
+    <div class="slide-content">
+      <div class="slide-title">Feature Extraction (Transfer Learning)</div>
+      <div class="slide-desc">How a frozen MobileNetV2 converts a 224x224 image into a 1280-dimensional feature vector, and why we reuse ImageNet weights instead of training from scratch.</div>
+    </div>
+    <div class="slide-meta">
+      <div class="presenter-badge">Hope</div>
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-num">6</div>
+    <div class="slide-content">
+      <div class="slide-title">The Leak-Free Split (our audit story)</div>
+      <div class="slide-desc">Lead with this: an early split leaked because photos of one leaf landed on both sides, inflating scores. We caught it in an audit and fixed it with StratifiedGroupKFold. Frame as a strength, not an embarrassment.</div>
+    </div>
+    <div class="slide-meta">
+      <div class="presenter-badge">Hope</div>
+    </div>
+  </div>
+
+  <div class="section-divider">Exploratory Analysis</div>
+
+  <div class="slide-card">
+    <div class="slide-num">7</div>
+    <div class="slide-content">
+      <div class="slide-title">Exploratory Analysis and Separability</div>
+      <div class="slide-desc">Sample image grid per class, t-SNE feature space plot, and the silhouette score (mean ~0.06). Explain the apparent paradox: classes overlap by distance yet classify at 93 to 96 percent, because the classifier learns which directions matter.</div>
+    </div>
+    <div class="slide-meta">
+      <div class="presenter-badge">Tamim</div>
+    </div>
+  </div>
+
+  <div class="section-divider">Models</div>
+
+  <div class="slide-card">
+    <div class="slide-num">8</div>
+    <div class="slide-content">
+      <div class="slide-title">Baseline: Logistic Regression</div>
+      <div class="slide-desc">Why a simple linear baseline first, training results (macro F1 0.932), confusion matrix, grouped cross-validation. Sets the bar every other model must beat.</div>
+    </div>
+    <div class="slide-meta">
+      <div class="presenter-badge">Tamim</div>
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-num">9</div>
+    <div class="slide-content">
+      <div class="slide-title">Tree Models: Random Forest and XGBoost</div>
+      <div class="slide-desc">Bagging vs boosting (Lab 4). Random Forest underperforms and overfits (macro F1 0.813); XGBoost with balanced class weights is a large step up (0.929) and roughly ties the baseline. Honest finding, not an over-claim.<div class="note-beyond">Note to presenter: the proposal named Random Forest as the "improved model". Acknowledge briefly that testing showed it underperforms, which is why we went further (XGBoost, then the ensemble).</div></div>
+    </div>
+    <div class="slide-meta">
+      <div class="presenter-badge">Hope</div>
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-num">10</div>
+    <div class="slide-content">
+      <div class="slide-title">The Ensemble (final model)</div>
+      <div class="slide-desc">Add an SVM as a third, different kind of model, then soft-vote LR + XGBoost + SVM. Why diverse models that err on different images beat each one. Result: macro F1 0.950, the best of the project, significantly above the baseline (McNemar p = 0.001).<div class="note-beyond">Note to presenter: the SVM and the ensemble go beyond the proposal, which only listed XGBoost as an optional extra. This is where we exceeded the original plan, and it is the only model that genuinely beats the baseline.</div></div>
+    </div>
+    <div class="slide-meta">
+      <div class="presenter-badge">Rodrigo</div>
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-num">11</div>
+    <div class="slide-content">
+      <div class="slide-title">Safety Checks: Two Gates</div>
+      <div class="slide-desc">A decision-flow diagram of the two gates: a non-leaf detector on every image, then an unknown-disease detector only when the prediction is Healthy. Either gate can reroute the image to a warning. Thresholds chosen from a ROC curve, not a guessed default.</div>
+    </div>
+    <div class="slide-meta">
+      <div class="presenter-badge">Rodrigo</div>
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-num">12</div>
+    <div class="slide-content">
+      <div class="slide-title">Why Two Detectors, Not One</div>
+      <div class="slide-desc">The before/after evidence that the rebuild mattered. The proposal used a single Isolation Forest on healthy leaves; we measured it flagging most <em>correct</em> predictions as unreliable, so we rebuilt it. Bar chart: false alarms on correctly-classified diseased leaves fell from ~75% to ~4%, while non-leaf photos are caught ~95% of the time.<div class="note-beyond">Note to presenter: frame as a fix we made after measuring the original, not a feature we always had.</div></div>
+    </div>
+    <div class="slide-meta">
+      <div class="presenter-badge">Rodrigo</div>
+    </div>
+  </div>
+
+  <div class="section-divider">Evaluation and Results</div>
+
+  <div class="slide-card">
+    <div class="slide-num">13</div>
+    <div class="slide-content">
+      <div class="slide-title">Model Comparison</div>
+      <div class="slide-desc">Results table (accuracy, macro F1) across all five models, plus confusion matrices and ROC curves. Ensemble best at 0.950 macro F1, beats the baseline significantly (McNemar p = 0.001). Early Blight is the hardest class for every model.</div>
+    </div>
+    <div class="slide-meta">
+      <div class="presenter-badge">Tamim</div>
+    </div>
+  </div>
+
+  <div class="section-divider">Boundaries and Wrap-up</div>
+
+  <div class="slide-card">
+    <div class="slide-num">14</div>
+    <div class="slide-content">
+      <div class="slide-title">Where Our System Breaks: Background and Domain Shift</div>
+      <div class="slide-desc">The headline limitation, framed as "here is how our system handles inputs outside its training distribution, and here is where it fails". <strong>The background finding (lead with this):</strong> nearly every PlantVillage leaf sits on a grey background, so the model partly learned the background, not just the leaf. We demonstrate it: change only the background of a correctly classified leaf (leaf pixels untouched) and the prediction flips. 4 of 5 sample leaves change class; several drift to <strong>Late Blight</strong>, the majority class, which explains why Late Blight acts as a catch-all. Before/after images included. Textbook domain shift.</div>
+    </div>
+    <div class="slide-meta">
+      <div class="presenter-badge">Hope</div>
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-num">15</div>
+    <div class="slide-content">
+      <div class="slide-title">How We Handle Out-of-Distribution Inputs</div>
+      <div class="slide-desc">Presented as <strong>a safety check with measured, honest limits, not a hero feature</strong>. A bar chart of what the detectors flag across the OOD set: non-leaf photos caught reliably (~95%), but unseen tomato diseases flagged only rarely (0&ndash;9%) and other crops mostly missed (~17%). The point is awareness of the boundary, not a claim to have solved it.</div>
+    </div>
+    <div class="slide-meta">
+      <div class="presenter-badge">Rodrigo</div>
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-num">16</div>
+    <div class="slide-content">
+      <div class="slide-title">Conclusion and Limitations</div>
+      <div class="slide-desc">Three panels under a headline stat (0.950 macro F1). <strong>What worked:</strong> an audit that caught real data leakage and then eliminated it entirely; an ensemble that genuinely beats the baseline; demonstrated understanding of the model's boundaries. <strong>Limitations:</strong> lab photos only, Early Blight the hardest class, subtle unseen diseases missed. <strong>What we would do next:</strong> segment the leaf from the background, train on field-condition photos.</div>
+    </div>
+    <div class="slide-meta">
+      <div class="presenter-badge">Tamim</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Plant Health Assistant &nbsp;|&nbsp; Data Science Fundamentals, DHBW Semester 3 &nbsp;|&nbsp; Hope, Tamim, Rodrigo
+</div>
+
+</body>
+</html>

@@ -135,14 +135,15 @@ The pinned `requirements.txt` installs on Streamlit Community Cloud (Linux). Whe
 | EDA, data quality checks, MobileNetV2 feature extraction | Hope |
 | Random Forest: grid search, confusion matrix, feature importance | Hope |
 | Streamlit app | Hope |
+| Presentation deck and figures | Hope |
 | Logistic Regression baseline and cross-validation | Tamim |
 | Model comparison: metrics, curves, bias-variance, error inspection | Tamim |
+| Deployment | Tamim |
 | Feature-space visualisation, silhouette analysis | Rodrigo |
 | Leaf-grouped split and preprocessed dataset | Rodrigo |
 | XGBoost: feature selection, tuning, class weights | Rodrigo |
 | SVM and ensemble of classifiers | Rodrigo |
 | Isolation Forest anomaly detectors, out-of-distribution test set | Rodrigo |
-| Deployment | Rodrigo |
 
 ## Status
 
